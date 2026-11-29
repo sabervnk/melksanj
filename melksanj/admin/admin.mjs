@@ -137,7 +137,7 @@ function appearance() {
   }
   const font = element('select');
   font.append(element('option', t('reset'), {value:''}));
-  for (const [key,label] of Object.entries({vazirmatn:'Vazirmatn',system:'System',serif:'Serif',mono:'Monospace'})) {
+  for (const [key,label] of Object.entries({vazirmatn:'Yekan Bakh (default)',yekanbakh:'Yekan Bakh',system:'System',serif:'Serif',mono:'Monospace'})) {
     if (Object.hasOwn(fonts,key)) font.append(element('option',label,{value:key}));
   }
   font.value = draft.appearance.font ?? '';
