@@ -5,8 +5,8 @@
 @font-face{font-family:YekanBakh;src:url('./font%20yekan/Yekan_Bakh_Fanum_Extra_Bold.TTF') format('truetype');font-weight:800;font-style:normal;font-display:swap}
 @font-face{font-family:YekanBakh;src:url('./font%20yekan/Yekan_Bakh_Fanum_Heavy.TTF') format('truetype');font-weight:900;font-style:normal;font-display:swap}
 @font-face{font-family:Vazirmatn;src:url(vazirmatn.woff2) format('woff2');font-weight:100 900;font-display:swap}
-:root{color-scheme:light;--bg:#f2f4f5;--ink:#172735;--sub:#3c4b58;--muted:#52616d;--paper:#ffffffd9;--solid:#f4f6f8;--edge:#d9e0e6;--white:#fff;--accent:#9f361e;--mint:#fceae4;--mintText:#862e1b;--error:#972b20;--danger:#fff0ec;--focus:#a84028;--shadow:0 14px 35px -25px #20324675;--r:26px;--glassTop:#fffffffc;--glassBase:#e3ebf47d;--glassEdge:#c7d2dc;--warmTop:#fff5ef;--warmBase:#ffd4c6;--warmEdge:#ecab98;--warningBg:#fff4dd;--warningText:#603704;--warningEdge:#efcf91}
-:root[data-theme=dark]{color-scheme:dark;--bg:#131d27;--ink:#f3f5f9;--sub:#c3cdd8;--muted:#aebccc;--paper:#202e3bea;--solid:#192531;--edge:#404f60;--white:#34475a;--accent:#ffc2ac;--mint:#50342e;--mintText:#ffd4c6;--error:#ffb9ac;--danger:#472723;--focus:#ffab93;--shadow:0 18px 34px -24px #000a;--glassTop:#405365c9;--glassBase:#1b2b3be0;--glassEdge:#596a7b;--warmTop:#664739;--warmBase:#432c26;--warmEdge:#986550;--warningBg:#44321d;--warningText:#ffe0a8;--warningEdge:#8e6c3a}
+:root{color-scheme:light;--bg:#f2f4f5;--ink:#172735;--sub:#3c4b58;--muted:#52616d;--paper:#ffffffd9;--solid:#f4f6f8;--edge:#d9e0e6;--white:#fff;--accent:#9f361e;--mint:#fceae4;--mintText:#862e1b;--error:#972b20;--danger:#fff0ec;--focus:#a84028;--shadow:0 14px 35px -25px #20324675;--r:26px;--warmEdge:#ecab98;--warningBg:#fff4dd;--warningText:#603704;--warningEdge:#efcf91}
+:root[data-theme=dark]{color-scheme:dark;--bg:#131d27;--ink:#f3f5f9;--sub:#c3cdd8;--muted:#aebccc;--paper:#202e3bea;--solid:#192531;--edge:#404f60;--white:#34475a;--accent:#ffc2ac;--mint:#50342e;--mintText:#ffd4c6;--error:#ffb9ac;--danger:#472723;--focus:#ffab93;--shadow:0 18px 34px -24px #000a;--warmEdge:#986550;--warningBg:#44321d;--warningText:#ffe0a8;--warningEdge:#8e6c3a}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at 26% 0%,#dce6ef 0%,transparent 48%),var(--bg);color:var(--ink);font:1rem/1.7 YekanBakh,Vazirmatn,system-ui,sans-serif}
 :root[data-theme=dark] body{background:radial-gradient(ellipse at 24% 0%,#2e3f51 0%,transparent 49%),var(--bg)}
@@ -235,36 +235,6 @@ dialog::backdrop{backdrop-filter:blur(6px);background:#0c192773}
   .compareResult .row b{max-width:65%}
 }
 
-/* Layered highlights give controls a glass surface in both themes. */
-:is(.topAction,.quiet,.chip,.button,.segment button){
-  --buttonTop:var(--glassTop);--buttonBase:var(--glassBase);--buttonEdge:var(--glassEdge);
-  position:relative;isolation:isolate;overflow:hidden;
-  transition:background .2s,border-color .2s,box-shadow .2s,transform .17s,color .2s;
-}
-:is(.topAction,.quiet,.chip,.button){
-  background:linear-gradient(155deg,var(--buttonTop),var(--buttonBase));
-  border-color:var(--buttonEdge);
-  box-shadow:inset 0 1px 0 #ffffff65,0 3px 9px -5px #12233468;
-  backdrop-filter:blur(14px) saturate(125%);
-}
-:is(.topAction,.quiet,.chip,.button,.segment button)::after{
-  content:'';position:absolute;z-index:-1;inset:0;opacity:0;pointer-events:none;
-  background:radial-gradient(ellipse at 24% -40%,#fff9,transparent 76%);
-  transition:opacity .2s;
-}
-:is(.button,.segment button[aria-pressed=true],.chip[aria-pressed=true]){
-  --buttonTop:var(--warmTop);--buttonBase:var(--warmBase);--buttonEdge:var(--warmEdge);
-  color:var(--mintText);background:linear-gradient(155deg,var(--buttonTop),var(--buttonBase));border-color:var(--buttonEdge);
-  box-shadow:inset 0 1px 0 #fff7,0 3px 12px -7px #b445286d;
-}
-@media(hover:hover){
-  :is(.topAction,.quiet,.chip,.button,.segment button):hover:not(:disabled){
-    background:linear-gradient(153deg,var(--buttonTop),var(--buttonBase));border-color:var(--buttonEdge);
-    box-shadow:inset 0 1px 0 #fffa,0 5px 12px -5px #182a3c61;transform:translateY(-1px);
-  }
-  :is(.topAction,.quiet,.chip,.button,.segment button):hover:not(:disabled)::after{opacity:1}
-}
-:is(.topAction,.quiet,.chip,.button,.segment button):active:not(:disabled){transform:scale(.98)}
 .stageBar{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--edge)}
 .step{display:flex;align-items:center;gap:8px;font-size:.9rem;color:var(--ink);font-weight:800}
 .step .tile{background:var(--solid);border:1px solid var(--edge);color:var(--ink);width:34px;height:34px;border-radius:11px}
@@ -298,9 +268,6 @@ dialog::backdrop{backdrop-filter:blur(6px);background:#0c192773}
   .reset{font-size:.75rem;padding-inline:9px}
   .segment button{min-height:43px}
   #tehranDetails .fields{grid-template-columns:minmax(0,1fr)}
-}
-@media(prefers-reduced-motion:reduce){
-  :is(.topAction,.quiet,.chip,.button,.segment button),:is(.topAction,.quiet,.chip,.button,.segment button)::after{transition:none;transform:none}
 }
 #tehranDetails .stack>.quiet{justify-self:start}
 #workspace:has(.warnings:not(:empty)) .jumpResult{color:var(--warningText);border-color:var(--warningEdge)}
@@ -374,3 +341,66 @@ body {font-family:var(--cms-font,YekanBakh,Vazirmatn,system-ui,sans-serif)}
 .amenityResult{margin-block-start:12px;padding-block-start:9px;border-block-start:1px solid var(--edge)}
 .compareResult .amenityResult h4{color:var(--mintText);font-size:.84rem}
 .amenityResult .row b{white-space:pre-wrap}
+/* A reflective rim and a translucent face share the site's light and dark palettes. */
+body :is(button,.steps a,.footCredits a,.tariffLinks a) {
+  --control-glint:#fff;
+  --control-rim:color-mix(in srgb,var(--ink) 22%,transparent);
+  --control-top:rgb(255 255 255 / 34%);
+  --control-bottom:color-mix(in srgb,var(--bg) 36%,transparent);
+  --control-shadow:rgb(22 39 57 / 24%);
+  --control-face:
+    radial-gradient(ellipse at 15% 0%,color-mix(in srgb,var(--control-glint) 38%,transparent),transparent 58%),
+    radial-gradient(ellipse at 94% 108%,color-mix(in srgb,var(--control-glint) 28%,transparent),transparent 44%),
+    linear-gradient(158deg,var(--control-top),var(--control-bottom));
+  --control-bevel:
+    inset 1px 1px 1px color-mix(in srgb,var(--control-glint) 85%,transparent),
+    inset -1px -1px 2px color-mix(in srgb,var(--control-glint) 44%,transparent),
+    inset 0 -4px 10px -7px var(--control-shadow),
+    0 4px 10px -5px var(--control-shadow);
+  transition:border-color .2s,box-shadow .2s,border-radius .2s,transform .18s;
+}
+:where([data-theme=dark]) body :is(button,.steps a,.footCredits a,.tariffLinks a) {
+  --control-glint:#b7cde6;
+  --control-rim:color-mix(in srgb,var(--ink) 27%,transparent);
+  --control-top:rgb(161 188 217 / 12%);
+  --control-bottom:color-mix(in srgb,var(--bg) 60%,transparent);
+  --control-shadow:rgb(0 0 0 / 58%);
+}
+body :is(button[aria-pressed="true"],.steps a[aria-current="step"],.button) {
+  --control-rim:color-mix(in srgb,var(--accent) 60%,transparent);
+  --control-top:color-mix(in srgb,var(--mint) 66%,transparent);
+  --control-bottom:color-mix(in srgb,var(--accent) 25%,transparent);
+  color:var(--mintText);
+  background:var(--control-face);
+  border-color:var(--control-rim);
+  border-radius:999px;
+  box-shadow:var(--control-bevel);
+  backdrop-filter:blur(9px) saturate(140%);
+}
+body :is(button,.steps a,.footCredits a,.tariffLinks a):is(:focus-visible,:active):not(:disabled) {
+  background:var(--control-face);
+  border-color:var(--control-rim);
+  border-radius:999px;
+  box-shadow:var(--control-bevel);
+  backdrop-filter:blur(12px) saturate(155%);
+}
+@media(hover:hover) {
+  body :is(button,.steps a,.footCredits a,.tariffLinks a):hover:not(:disabled) {
+    background:var(--control-face);
+    border-color:var(--control-rim);
+    border-radius:999px;
+    box-shadow:var(--control-bevel),0 9px 20px -9px var(--control-shadow);
+    backdrop-filter:blur(12px) saturate(155%);
+  }
+}
+@media(prefers-reduced-motion:no-preference) {
+  body :is(button,.steps a,.footCredits a,.tariffLinks a):active:not(:disabled) {
+    transform:scale(.98);
+  }
+}
+@media(forced-colors:active) {
+  body :is(button[aria-pressed="true"],.steps a[aria-current="step"]) {
+    outline:2px solid Highlight;
+    outline-offset:-2px;
+  }
+}
