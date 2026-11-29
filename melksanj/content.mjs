@@ -16,7 +16,8 @@ export const themeFields = {
   warningText: ['متن هشدار', '#603704', '#ffe0a8']
 };
 export const fonts = {
-  vazirmatn: 'Vazirmatn, system-ui, sans-serif',
+  vazirmatn: 'YekanBakh, Vazirmatn, system-ui, sans-serif',
+  yekanbakh: 'YekanBakh, Vazirmatn, system-ui, sans-serif',
   system: 'system-ui, sans-serif',
   serif: 'Georgia, serif',
   mono: 'ui-monospace, monospace'
