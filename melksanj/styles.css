@@ -47,18 +47,22 @@ button{transition:background .18s,color .18s,border-color .18s,box-shadow .18s}
   position:sticky;inset-block-start:8px;z-index:6;
   display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;
   margin-block-end:14px;padding:4px;border-radius:15px;
-  background:var(--paper);box-shadow:none;backdrop-filter:blur(16px);
+  background:
+    radial-gradient(ellipse at 18% -75%,#647d93 0%,transparent 74%),
+    linear-gradient(165deg,#324453,#14212e 82%);
+  border-color:#6e8197;
+  box-shadow:inset 0 1px 0 #e3f0ff66,0 6px 18px -10px #0d1929b3;
+  backdrop-filter:blur(16px);
 }
-.nav.isDocked{background:var(--solid);box-shadow:0 8px 24px -15px #142436a0}
+.nav.isDocked{box-shadow:inset 0 1px 0 #e3f0ff66,0 9px 22px -9px #101b2ac7}
 .nav button{
   display:flex;align-items:center;justify-content:center;gap:6px;min-block-size:44px;
   padding:4px 6px;border:1px solid transparent;border-radius:10px;background:transparent;
-  color:var(--sub);font-size:.85rem;font-weight:650;line-height:1.3;
+  color:#edf4fb;font-size:.85rem;font-weight:650;line-height:1.3;
 }
 .nav .icon{width:17px;height:17px}
 .nav button span{min-inline-size:0;overflow-wrap:anywhere}
-.nav button:hover{background:var(--paper)}
-.nav button[aria-pressed=true]{background:var(--mint);border-color:var(--warmEdge);color:var(--mintText);font-weight:800}
+.nav button[aria-pressed=true]{font-weight:800}
 .nav button:focus-visible{outline-offset:-2px}
 @media(max-width:640px){
   .navMarker{margin-block-start:14px}
@@ -341,62 +345,68 @@ body {font-family:var(--cms-font,YekanBakh,Vazirmatn,system-ui,sans-serif)}
 .amenityResult{margin-block-start:12px;padding-block-start:9px;border-block-start:1px solid var(--edge)}
 .compareResult .amenityResult h4{color:var(--mintText);font-size:.84rem}
 .amenityResult .row b{white-space:pre-wrap}
-/* A reflective rim and a translucent face share the site's light and dark palettes. */
+
+/* A translucent lens with a separate, sharply lit rim. */
 body :is(button,.steps a,.footCredits a,.tariffLinks a) {
-  --control-glint:#fff;
-  --control-rim:color-mix(in srgb,var(--ink) 22%,transparent);
-  --control-top:rgb(255 255 255 / 34%);
-  --control-bottom:color-mix(in srgb,var(--bg) 36%,transparent);
-  --control-shadow:rgb(22 39 57 / 24%);
-  --control-face:
-    radial-gradient(ellipse at 15% 0%,color-mix(in srgb,var(--control-glint) 38%,transparent),transparent 58%),
-    radial-gradient(ellipse at 94% 108%,color-mix(in srgb,var(--control-glint) 28%,transparent),transparent 44%),
-    linear-gradient(158deg,var(--control-top),var(--control-bottom));
-  --control-bevel:
-    inset 1px 1px 1px color-mix(in srgb,var(--control-glint) 85%,transparent),
-    inset -1px -1px 2px color-mix(in srgb,var(--control-glint) 44%,transparent),
-    inset 0 -4px 10px -7px var(--control-shadow),
-    0 4px 10px -5px var(--control-shadow);
-  transition:border-color .2s,box-shadow .2s,border-radius .2s,transform .18s;
+  --lens-tint:#829fbc;
+  --lens-body:color-mix(in srgb,var(--lens-tint) 34%,#14202e);
+  --lens-face:
+    radial-gradient(ellipse at 18% -28%,#fff8,transparent 65%),
+    radial-gradient(ellipse at 88% 115%,color-mix(in srgb,var(--lens-tint) 52%,transparent),transparent 62%),
+    linear-gradient(168deg,color-mix(in srgb,var(--lens-body) 83%,transparent),var(--lens-body) 68%);
+  --lens-shadow:
+    inset 0 -2px 5px #0b132b9c,
+    inset 0 2px 5px #edfbff5c,
+    0 5px 11px -4px #0c162ab3;
+  transition:box-shadow .22s,border-radius .22s,transform .18s;
 }
-:where([data-theme=dark]) body :is(button,.steps a,.footCredits a,.tariffLinks a) {
-  --control-glint:#b7cde6;
-  --control-rim:color-mix(in srgb,var(--ink) 27%,transparent);
-  --control-top:rgb(161 188 217 / 12%);
-  --control-bottom:color-mix(in srgb,var(--bg) 60%,transparent);
-  --control-shadow:rgb(0 0 0 / 58%);
-}
+body :is(button,.steps a,.footCredits a,.tariffLinks a):not(.backToTop) {position:relative}
 body :is(button[aria-pressed="true"],.steps a[aria-current="step"],.button) {
-  --control-rim:color-mix(in srgb,var(--accent) 60%,transparent);
-  --control-top:color-mix(in srgb,var(--mint) 66%,transparent);
-  --control-bottom:color-mix(in srgb,var(--accent) 25%,transparent);
-  color:var(--mintText);
-  background:var(--control-face);
-  border-color:var(--control-rim);
-  border-radius:999px;
-  box-shadow:var(--control-bevel);
-  backdrop-filter:blur(9px) saturate(140%);
+  --lens-tint:color-mix(in srgb,var(--accent) 68%,#ffbd84);
+  --lens-body:color-mix(in srgb,var(--lens-tint) 44%,#281b25);
 }
-body :is(button,.steps a,.footCredits a,.tariffLinks a):is(:focus-visible,:active):not(:disabled) {
-  background:var(--control-face);
-  border-color:var(--control-rim);
+body :is(
+  button[aria-pressed="true"],.steps a[aria-current="step"],.button,
+  :is(button,.steps a,.footCredits a,.tariffLinks a):is(:focus-visible,:active):not(:disabled)
+) {
+  color:#fff;
+  background:var(--lens-face);
+  border-color:#b7cce0;
   border-radius:999px;
-  box-shadow:var(--control-bevel);
-  backdrop-filter:blur(12px) saturate(155%);
+  box-shadow:var(--lens-shadow);
+  backdrop-filter:blur(7px) saturate(165%);
 }
+body :is(button,.steps a,.footCredits a,.tariffLinks a)::before {
+  content:'';
+  position:absolute;
+  z-index:1;
+  inset:-1px;
+  padding:2px;
+  border-radius:inherit;
+  pointer-events:none;
+  background:linear-gradient(128deg,#fff 2%,#eaf8ff 19%,#a9bed470 38%,#4755709f 55%,#d1e7ff 81%,#fff 99%);
+  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  mask-composite:exclude;
+  opacity:0;
+  transition:opacity .18s;
+}
+body :is(
+  button[aria-pressed="true"],.steps a[aria-current="step"],.button,
+  :is(button,.steps a,.footCredits a,.tariffLinks a):is(:focus-visible,:active):not(:disabled)
+)::before {opacity:1}
 @media(hover:hover) {
   body :is(button,.steps a,.footCredits a,.tariffLinks a):hover:not(:disabled) {
-    background:var(--control-face);
-    border-color:var(--control-rim);
+    color:#fff;
+    background:var(--lens-face);
+    border-color:#cfe5fc;
     border-radius:999px;
-    box-shadow:var(--control-bevel),0 9px 20px -9px var(--control-shadow);
-    backdrop-filter:blur(12px) saturate(155%);
+    box-shadow:var(--lens-shadow),0 0 12px -2px #bddcff86;
+    backdrop-filter:blur(7px) saturate(165%);
   }
+  body :is(button,.steps a,.footCredits a,.tariffLinks a):hover:not(:disabled)::before {opacity:1}
 }
 @media(prefers-reduced-motion:no-preference) {
-  body :is(button,.steps a,.footCredits a,.tariffLinks a):active:not(:disabled) {
-    transform:scale(.98);
-  }
+  body :is(button,.steps a,.footCredits a,.tariffLinks a):active:not(:disabled) {transform:scale(.98)}
 }
 @media(forced-colors:active) {
   body :is(button[aria-pressed="true"],.steps a[aria-current="step"]) {
