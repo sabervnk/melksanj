@@ -1,5 +1,11 @@
+@font-face{font-family:YekanBakh;src:url('../font%20yekan/Yekan_Bakh_Fanum_Regular.TTF') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:YekanBakh;src:url('../font%20yekan/Yekan_Bakh_Fanum_Medium.TTF') format('truetype');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:YekanBakh;src:url('../font%20yekan/Yekan_Bakh_Fanum_Semi_Bold.TTF') format('truetype');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:YekanBakh;src:url('../font%20yekan/Yekan_Bakh_Fanum_Bold.TTF') format('truetype');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:YekanBakh;src:url('../font%20yekan/Yekan_Bakh_Fanum_Extra_Bold.TTF') format('truetype');font-weight:800;font-style:normal;font-display:swap}
+@font-face{font-family:YekanBakh;src:url('../font%20yekan/Yekan_Bakh_Fanum_Heavy.TTF') format('truetype');font-weight:900;font-style:normal;font-display:swap}
 @font-face{font-family:Vazirmatn;src:url(../vazirmatn.woff2) format('woff2');font-weight:100 900;font-display:swap}
-:root{font:15px/1.65 Vazirmatn,system-ui,sans-serif;color:#182832;background:#eef2f4;--green:#126552;--edge:#dbe3e7;--muted:#4e6270;--paper:#fff}
+:root{font:15px/1.65 YekanBakh,Vazirmatn,system-ui,sans-serif;color:#182832;background:#eef2f4;--green:#126552;--edge:#dbe3e7;--muted:#4e6270;--paper:#fff}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 0,#dcebe8,transparent 46%)}
