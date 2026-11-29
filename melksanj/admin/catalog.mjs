@@ -210,6 +210,12 @@ export const catalog = [
     "en": "Read the regulation on real-estate brokerage fees"
   },
   {
+    "key": "[\"طراحی شده با ❤️ توسط صابر برای مردم ایران\",\"Designed with ❤️ by Saber for the people of Iran\"]",
+    "section": "footer",
+    "fa": "طراحی شده با ❤️ توسط صابر برای مردم ایران",
+    "en": "Designed with ❤️ by Saber for the people of Iran"
+  },
+  {
     "key": "[\"واحد تمام مبالغ تومان است. سوابق در همین مرورگر می‌مانند.\",\"All amounts are in toman. History stays in this browser.\"]",
     "section": "footer",
     "fa": "واحد تمام مبالغ تومان است. سوابق در همین مرورگر می‌مانند.",
@@ -217,13 +223,13 @@ export const catalog = [
   },
   {
     "key": "[\"با ❤️ برای مردم ایران\",\"With ❤️ for the people of Iran\"]",
-    "section": "footer",
+    "section": "legacy",
     "fa": "با ❤️ برای مردم ایران",
     "en": "With ❤️ for the people of Iran"
   },
   {
     "key": "[\"طراحی توسط صابر\",\"Designed by Saber\"]",
-    "section": "footer",
+    "section": "legacy",
     "fa": "طراحی توسط صابر",
     "en": "Designed by Saber"
   },

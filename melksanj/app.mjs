@@ -159,15 +159,11 @@ function frame() {
   <p>${t('ارزش معادل رهن از جمع مبلغ رهن و معادل رهنِ اجارهٔ ماهانه به‌دست می‌آید. نرخ پیش‌فرضِ تبدیل ۳۰٬۰۰۰ تومان به‌ازای هر یک میلیون تومان رهن است و می‌توان آن را تغییر داد. مبالغ نهایی به نزدیک‌ترین تومان گرد می‌شوند.', 'Full-deposit equivalent adds the deposit to the deposit value of monthly rent. The editable example conversion rate is 30,000 toman per one million toman of deposit. Final amounts are rounded to the nearest toman.')}</p>
   <p>${t('برای قراردادهای مشمول آیین‌نامه، ارزش معاملاتی موضوع مادهٔ ۶۴، ضریب مصوب و سقف تعرفه را برای شهرستان و نوع قرارداد از مرجع مربوط بگیرید.', 'For contracts covered by the regulation, obtain the Article 64 transactional value, approved coefficient, and applicable cap for the county and contract type.')}</p>
   <p><a href="${escape(destination('regulation'))}" target="_blank" rel="noopener noreferrer">${t('متن آیین‌نامهٔ تعیین تعرفهٔ دلالان معاملات املاک', 'Read the regulation on real-estate brokerage fees')}</a></p></details>`;
+  const credit = t('طراحی شده با ❤️ توسط صابر برای مردم ایران', 'Designed with ❤️ by Saber for the people of Iran')
+    .replace(/❤\uFE0F?/u, '<span class="footHeart">❤️</span>');
   $('footer').innerHTML = `
-    <div class="footInfo">
-      <b>${t('ملک‌سنج', 'Melksanj')}</b>
-      <p>${t('واحد تمام مبالغ تومان است. سوابق در همین مرورگر می‌مانند.', 'All amounts are in toman. History stays in this browser.')}</p>
-    </div>
-    <div class="footCredits">
-      <p>${t('با ❤️ برای مردم ایران', 'With ❤️ for the people of Iran').replace(/❤\uFE0F?/u, '<span class="footHeart">❤️</span>')}</p>
-      <a href="${escape(destination('designer'))}">${t('طراحی توسط صابر', 'Designed by Saber')}</a>
-    </div>
+    <div class="footCredits"><a href="${escape(destination('designer'))}">${credit}</a></div>
+    <p>${t('واحد تمام مبالغ تومان است. سوابق در همین مرورگر می‌مانند.', 'All amounts are in toman. History stays in this browser.')}</p>
     <small class="copyright">${copyright()}</small>`;
 }
 const depositLabel = () => t('پول پیش (رهن)', 'Deposit');

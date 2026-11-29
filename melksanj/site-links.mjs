@@ -3,7 +3,7 @@ import { renewalReference, tehranReference } from './guidance.mjs';
 
 export const siteLinks = {
   home: { title:['لوگوی سربرگ','Header logo'], fallback:'./' },
-  designer: { title:['طراحی توسط صابر','Designed by Saber'], fallback:'mailto:saber.alfa@gmail.com' },
+  designer: { title:['ایمیل طراح در فوتر','Designer email in footer'], fallback:'mailto:saber.alfa@gmail.com' },
   regulation: { title:['آیین‌نامهٔ تعرفهٔ املاک','Real-estate fee regulation'], fallback:regulationUrl },
   tehran: { title:['منبع نرخنامهٔ تهران','Tehran tariff source'], fallback:tehranReference.source },
   selfService: { title:['سامانهٔ خودنویس','Khodnevis portal'], fallback:'https://khodnevis.mrud.ir/' },
