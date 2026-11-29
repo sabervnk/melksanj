@@ -1,6 +1,6 @@
 import { safeSiteLink, siteLinks } from '../site-links.mjs';
 import { catalog } from './catalog.mjs';
-import { themeFields, isColor, fonts } from '../content.mjs';
+import { themeGroups, isColor, fonts } from '../content.mjs';
 
 const $ = id => document.getElementById(id);
 const labels = {
@@ -9,7 +9,7 @@ const labels = {
   loginTitle:['ورود مدیر','Admin sign-in'], loginDescription:['برای مدیریت نوشته‌ها و ظاهر سایت وارد شوید.','Sign in to manage site content and appearance.'],
   passwordLabel:['رمز ورود','Password'], loginButton:['ورود','Sign in'],
   editorTitle:['مدیریت سایت','Manage site'], publish:['انتشار تغییرات','Publish changes'],
-  previewTitle:['پیش‌نمایش زنده','Live preview'], appearance:['ظاهر و قلم','Appearance and fonts'],
+  previewTitle:['پیش‌نمایش زنده','Live preview'], appearance:['ظاهر، رنگ‌ها و قلم','Appearance, colors and fonts'],
   header:['سربرگ و منو','Header and navigation'], valuation:['برآورد رهن ملک','Deposit estimation'], convert:['رهن و اجاره','Deposit and rent'],
   renewal:['تمدید قرارداد','Renewal'], fee:['کمیسیون','Agent fees'], compare:['مقایسه','Comparison'],
   shared:['فرم‌ها و پیام‌ها','Forms and messages'], history:['سوابق و اعلان‌ها','History and notices'],
@@ -31,7 +31,9 @@ const labels = {
   conflict:['نسخهٔ دیگری ذخیره شده است. قبل از ادامه، صفحه را دوباره باز کنید.','Another version was saved. Reload before continuing.'],
   failure:['ارتباط برقرار نشد. دوباره تلاش کنید.','Request failed. Try again.'],
   invalidContent:['مقدار یکی از فیلدها قابل ذخیره نیست.','One of the values cannot be saved.'],
-  reset:['پیش‌فرض','Default'], lighterColors:['رنگ‌های حالت روشن','Light theme colors'], darkerColors:['رنگ‌های حالت تیره','Dark theme colors']
+  reset:['پیش‌فرض','Default'], restoreColor:['بازگردانی رنگ','Restore color'],
+  layout:['قلم و اندازهٔ صفحه','Typography and layout'], palette:['رنگ‌های سایت','Site colors'],
+  paletteHelp:['رنگ‌های روشن و تیره جداگانه ذخیره می‌شوند. تغییرات در پیش‌نمایش دیده می‌شوند و با «انتشار تغییرات» روی سایت اعمال می‌شوند.','Light and dark colors are saved separately. Changes appear in the preview and go live when you choose Publish changes.']
 };
 const sections = ['appearance','header','convert','valuation','renewal','fee','compare','shared','history','guide','footer','links','security'];
 const liveTabs = new Set(['convert','renewal','fee','compare','valuation']);
@@ -40,6 +42,8 @@ let lang = new URL(location.href).searchParams.get('lang') === 'en' ? 'en' : 'fa
 let selected = 'appearance';
 let previewLang = lang;
 let previewTheme = 'light';
+let paletteMode = 'light';
+const openColorGroups = new Set(['navSurface', 'buttonSurface']);
 let draft = defaults();
 let revision = 0;
 let dirty = false;
@@ -119,7 +123,7 @@ function control(label, input) {
 }
 function appearance() {
   const layout = element('fieldset');
-  layout.append(element('legend', t('appearance')));
+  layout.append(element('legend', t('layout')));
   const fields = element('div', '', { class:'fields' });
   for (const [key, fa, en, min, max, fallback] of [
     ['size','اندازه پایه قلم','Base font size',13,24,16],['radius','گردی گوشه‌ها','Corner radius',0,40,''],
@@ -149,29 +153,70 @@ function appearance() {
   fields.append(control(lang === 'fa' ? 'خانوادهٔ قلم' : 'Font family',font));
   layout.append(fields);
   $('body').append(layout);
-  for (const [mode,title,index] of [['light','lighterColors',1],['dark','darkerColors',2]]) {
-    const group = element('fieldset');
-    group.append(element('legend', t(title)));
-    for (const [key, details] of Object.entries(themeFields)) {
-      const fallback = details[index];
-      const line = element('div','',{class:'color'});
-      const label = lang === 'fa' ? details[0] : ({
-        bg:'Background', ink:'Main text',sub:'Secondary text',muted:'Muted text',paper:'Cards',solid:'Form surfaces',
-        edge:'Borders',accent:'Accent and links',mint:'Selection surface',mintText:'Selection and result text',
-        hero:'Hero background',heroText:'Hero text',error:'Errors',warningBg:'Warning background',warningText:'Warning text'
-      })[key];
-      const input = element('input','',{type:'color', 'aria-label': label});
-      input.value = isColor(draft.theme[mode][key]) ? draft.theme[mode][key] : fallback;
-      input.oninput = () => { draft.theme[mode][key] = input.value; previewTheme = mode; changed(); };
-      const reset = element('button',t('reset'),{type:'button'});
-      reset.onclick = () => { delete draft.theme[mode][key]; input.value = fallback; previewTheme = mode; changed(); };
-      const controls = element('div');
-      controls.append(input,reset);
-      line.append(element('span',label),controls);
-      group.append(line);
-    }
-    $('body').append(group);
+  const palette = element('section', '', { class:'palette', 'aria-labelledby':'paletteTitle' });
+  palette.append(element('h2', t('palette'), {id:'paletteTitle'}), element('p', t('paletteHelp')));
+  const modes = element('div', '', {class:'palette-modes', role:'group', 'aria-label':t('palette')});
+  const groups = element('div', '', {class:'palette-groups'});
+  for (const mode of ['light', 'dark']) {
+    const button = element('button', t(mode), {type:'button'});
+    button.dataset.mode = mode;
+    button.onclick = () => {
+      paletteMode = mode;
+      previewTheme = mode;
+      drawColors();
+      preview();
+    };
+    modes.append(button);
   }
+  function drawColors() {
+    for (const button of modes.children) button.setAttribute('aria-pressed', String(button.dataset.mode === paletteMode));
+    const mode = paletteMode;
+    groups.replaceChildren(...themeGroups.map(({ label, fields }) => {
+      const group = element('details', '', {class:'palette-group'});
+      const groupKey = fields[0][0];
+      group.open = openColorGroups.has(groupKey);
+      group.ontoggle = () => {
+        if (group.open) openColorGroups.add(groupKey);
+        else openColorGroups.delete(groupKey);
+      };
+      group.append(element('summary', label[lang === 'en' ? 1 : 0]));
+      for (const [key, fa, en, light, dark] of fields) {
+        const name = lang === 'fa' ? fa : en;
+        const fallback = mode === 'light' ? light : dark;
+        const colors = draft.theme[mode];
+        const line = element('div', '', {class:'color'});
+        const input = element('input', '', {id:'theme-' + key, type:'color'});
+        const code = element('span', '', {class:'color-code',dir:'ltr','aria-hidden':'true'});
+        const reset = element('button', t('reset'), {type:'button', 'aria-label':t('restoreColor') + ' — ' + name});
+        function updateControl() {
+          input.value = isColor(colors[key]) ? colors[key] : fallback;
+          code.textContent = input.value.toUpperCase();
+          reset.disabled = !Object.hasOwn(colors, key);
+        }
+        input.oninput = () => {
+          colors[key] = input.value;
+          updateControl();
+          previewTheme = mode;
+          changed();
+        };
+        reset.onclick = () => {
+          delete colors[key];
+          updateControl();
+          previewTheme = mode;
+          changed();
+        };
+        const controls = element('div', '', {class:'color-controls'});
+        controls.append(input, code, reset);
+        line.append(element('label', name, {for:input.id}), controls);
+        group.append(line);
+        updateControl();
+      }
+      return group;
+    }));
+  }
+  drawColors();
+  palette.append(modes, groups);
+  $('body').append(palette);
 }
 function editLinks() {
   $('body').append(element('p', t('linkHelp')));
