@@ -68,10 +68,21 @@ const t = (fa, en) => {
   return value === (state.lang === 'en' ? en : fa) ? value : escape(value);
 };
 const locale = () => state.lang === 'en' ? 'en-US' : 'fa-IR';
-const number = value => new Intl.NumberFormat(locale()).format(value);
+const numberFormats = new Map();
+function formats() {
+  const language = locale();
+  if (!numberFormats.has(language)) {
+    numberFormats.set(language, {
+      number: new Intl.NumberFormat(language),
+      percent: new Intl.NumberFormat(language, { maximumFractionDigits: 4 })
+    });
+  }
+  return numberFormats.get(language);
+}
+const number = value => formats().number.format(value);
 const unit = () => t('تومان', 'toman');
 const amount = value => `${number(value)} ${unit()}`;
-const percent = value => `${new Intl.NumberFormat(locale(), { maximumFractionDigits: 4 }).format(Number(value) / 10_000)}٪`.replace('٪', t('٪', '%'));
+const percent = value => `${formats().percent.format(Number(value) / 10_000)}٪`.replace('٪', t('٪', '%'));
 const signed = value => `${value > 0n ? '+' : ''}${amount(value)}`;
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]);
 const destination = id => siteLink(content, id);
@@ -158,9 +169,9 @@ function frame() {
   <button class="topAction" data-action="history" aria-label="${t('سوابق محاسبه', 'Saved calculations')}">${icon('history')}<span class="actionText">${t('سوابق', 'History')}</span></button>
   <button class="topAction" data-action="language" aria-label="${t('نمایش به انگلیسی','Show in Persian')}">${t('EN', 'فارسی')}</button>
   <button class="topAction iconOnly" data-action="theme" aria-label="${state.theme === 'dark' ? t('حالت روشن', 'Light theme') : t('حالت تاریک', 'Dark theme')}">${icon(state.theme === 'dark' ? 'sun' : 'moon')}</button></div>`;
-  $('hero').innerHTML = `<div class="heroContent"><span class="heroTag">${icon('calc')}${t('محاسبه‌گر قراردادهای ملکی', 'Property contract calculator')}</span>
+  $('heroCopy').innerHTML = `<span class="heroTag">${icon('calc')}${t('محاسبه‌گر قراردادهای ملکی', 'Property contract calculator')}</span>
   <h1>${t('رهن و اجاره،', 'Deposit and rent,')}<span>${t('با حساب روشن.', 'with clear numbers.')}</span></h1>
-  <p>${t('یک کار را از دکمه‌های زیر انتخاب کنید. مبلغ‌ها را وارد کنید و همان لحظه نتیجه را ببینید.', 'Choose what you want to calculate below. The result updates as you enter amounts.')}</p></div>`;
+  <p>${t('یک کار را از دکمه‌های زیر انتخاب کنید. مبلغ‌ها را وارد کنید و همان لحظه نتیجه را ببینید.', 'Choose what you want to calculate below. The result updates as you enter amounts.')}</p>`;
   $('nav').setAttribute('aria-label', raw('محاسبه‌گرها', 'Calculators'));
   $('nav').innerHTML = Object.entries(tabs()).map(([id,[label,image]]) => `<button type="button" data-tab="${id}" aria-pressed="${state.tab === id}" aria-controls="workspace">${icon(image)}<span>${label}</span></button>`).join('');
   const backToTop = $('backToTop');
@@ -1134,6 +1145,10 @@ backToTop.addEventListener('click', () => {
 loadContent().then(settings => {
   if (!settings || Object.keys(content).length) return;
   content = settings;
+  if (!Object.keys(settings.text ?? {}).length && !Object.keys(settings.links ?? {}).length) {
+    applyTheme(settings);
+    return;
+  }
   frame();
   render(Boolean($('rateDetails')?.open));
 });

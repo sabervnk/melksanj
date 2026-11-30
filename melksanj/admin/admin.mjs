@@ -1,5 +1,4 @@
 import { safeSiteLink, siteLinks } from '../site-links.mjs';
-import { catalog } from './catalog.mjs';
 import { themeGroups, isColor, fonts } from '../content.mjs';
 
 const $ = id => document.getElementById(id);
@@ -39,6 +38,7 @@ const sections = ['appearance','header','convert','valuation','renewal','fee','c
 const liveTabs = new Set(['convert','renewal','fee','compare','valuation']);
 const defaults = () => ({ text: {}, links: {}, theme: { light: {}, dark: {} }, appearance: {} });
 let lang = new URL(location.href).searchParams.get('lang') === 'en' ? 'en' : 'fa';
+let catalog;
 let selected = 'appearance';
 let previewLang = lang;
 let previewTheme = 'light';
@@ -87,8 +87,18 @@ function preview() {
     tab: liveTabs.has(selected) ? selected : undefined
   }, location.origin);
 }
+function warnBeforeUnload(event) {
+  event.preventDefault();
+  event.returnValue = true;
+}
+function setDirty(value) {
+  if (value === dirty) return;
+  dirty = value;
+  if (dirty) addEventListener('beforeunload', warnBeforeUnload);
+  else removeEventListener('beforeunload', warnBeforeUnload);
+}
 function changed() {
-  dirty = true;
+  setDirty(true);
   $('publish').disabled = false;
   preview();
 }
@@ -98,7 +108,7 @@ function language() {
   document.title = t('brand') + ' | ' + t('subtitle');
   $('locale').textContent = lang === 'fa' ? 'EN' : 'فارسی';
   for (const key of ['brand','subtitle','openSite','logout','loginTitle','loginDescription','passwordLabel','loginButton','editorTitle','publish','previewTitle']) $(key).textContent = t(key);
-  render();
+  if (!$('studio').hidden) render();
 }
 function render() {
   $('sections').replaceChildren(...sections.map(key => {
@@ -295,13 +305,14 @@ function security() {
 }
 async function openStudio() {
   const result = await request('content');
+  catalog ??= (await import('./catalog.mjs')).catalog;
   revision = result.revision;
   invalidLinks.clear();
   const content = result.content;
   const text = Object.fromEntries(catalog.filter(({ key }) => Object.hasOwn(content.text ?? {}, key))
     .map(({ key }) => [key, content.text[key]]));
   draft = { text, links: content.links ?? {}, theme: { light: content.theme?.light ?? {}, dark: content.theme?.dark ?? {} }, appearance: content.appearance ?? {} };
-  dirty = false;
+  setDirty(false);
   toggleSession(true);
   render();
 }
@@ -325,7 +336,7 @@ $('loginForm').onsubmit = async event => {
 $('logout').onclick = async () => {
   try {
     await request('logout','POST');
-    dirty = false;
+    setDirty(false);
     draft = defaults();
     toggleSession(false);
   } catch (e) { announce(e.message,true); }
@@ -337,7 +348,7 @@ $('publish').onclick = async () => {
   try {
     const result = await request('content','PUT',{content:JSON.parse(submitted),revision});
     revision = result.revision;
-    dirty = submitted !== JSON.stringify(draft);
+    setDirty(submitted !== JSON.stringify(draft));
     announce('published');
   } catch (e) { announce(e.message,true); }
   finally { $('publish').disabled = !dirty; }
@@ -345,9 +356,6 @@ $('publish').onclick = async () => {
 $('previewLang').onclick = () => { previewLang = previewLang === 'fa' ? 'en' : 'fa'; preview(); };
 $('previewTheme').onclick = () => { previewTheme = previewTheme === 'dark' ? 'light' : 'dark'; preview(); };
 $('preview').onload = preview;
-addEventListener('beforeunload', event => {
-  if (dirty) event.preventDefault();
-});
 language();
 openStudio().catch(e => {
   toggleSession(false);
