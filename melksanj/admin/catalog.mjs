@@ -2020,5 +2020,71 @@ export const catalog = [
     "section": "compare",
     "fa": "مشخصات ملک",
     "en": "Property details"
+  },
+  {
+    "key": "[\"رهن کامل یا مبلغ‌های پیشنهادی را وارد کنید و ترکیب دلخواهتان را بسازید.\",\"Enter a full deposit or the offered amounts, then adjust the split.\"]",
+    "section": "convert",
+    "fa": "رهن کامل یا مبلغ‌های پیشنهادی را وارد کنید و ترکیب دلخواهتان را بسازید.",
+    "en": "Enter a full deposit or the offered amounts, then adjust the split."
+  },
+  {
+    "key": "[\"اگر رهن کامل را می‌دانید، همان را وارد کنید. برای محاسبه از روی پیشنهاد، از فیلدهای پول پیش و اجاره شروع کنید. مبلغی که در پیشنهاد وجود ندارد، صفر در نظر گرفته می‌شود.\",\"Enter the full deposit if you know it. For an offer, start with the deposit and rent fields. An omitted amount is treated as zero.\"]",
+    "section": "convert",
+    "fa": "اگر رهن کامل را می‌دانید، همان را وارد کنید. برای محاسبه از روی پیشنهاد، از فیلدهای پول پیش و اجاره شروع کنید. مبلغی که در پیشنهاد وجود ندارد، صفر در نظر گرفته می‌شود.",
+    "en": "Enter the full deposit if you know it. For an offer, start with the deposit and rent fields. An omitted amount is treated as zero."
+  },
+  {
+    "key": "[\"مبلغ معادل قرارداد با اجارهٔ ماهانهٔ صفر.\",\"The equivalent contract amount with no monthly rent.\"]",
+    "section": "convert",
+    "fa": "مبلغ معادل قرارداد با اجارهٔ ماهانهٔ صفر.",
+    "en": "The equivalent contract amount with no monthly rent."
+  },
+  {
+    "key": "[\"سهم رهن از ارزش کل قرارداد\",\"Deposit share of the total value\"]",
+    "section": "convert",
+    "fa": "سهم رهن از ارزش کل قرارداد",
+    "en": "Deposit share of the total value"
+  },
+  {
+    "key": "[\"نرخ تبدیل پیش‌فرض نمونه است. نرخ توافق‌شده را در تنظیمات زیر وارد کنید.\",\"The default is an example. Enter your agreed conversion rate below.\"]",
+    "section": "convert",
+    "fa": "نرخ تبدیل پیش‌فرض نمونه است. نرخ توافق‌شده را در تنظیمات زیر وارد کنید.",
+    "en": "The default is an example. Enter your agreed conversion rate below."
+  },
+  {
+    "key": "[\"رفتن به کمیسیون اجاره\",\"Go to rental commission\"]",
+    "section": "convert",
+    "fa": "رفتن به کمیسیون اجاره",
+    "en": "Go to rental commission"
+  },
+  {
+    "key": "[\"رهن کامل یا مبلغ‌های پیشنهاد را وارد کنید تا نتیجه نمایش داده شود.\",\"Enter the full deposit or the offered amounts to see the result.\"]",
+    "section": "convert",
+    "fa": "رهن کامل یا مبلغ‌های پیشنهاد را وارد کنید تا نتیجه نمایش داده شود.",
+    "en": "Enter the full deposit or the offered amounts to see the result."
+  },
+  {
+    "key": "[\"مبالغ از تبدیل رهن و اجاره وارد شده‌اند.\",\"Amounts were filled from the rent and deposit converter.\"]",
+    "section": "fee",
+    "fa": "مبالغ از تبدیل رهن و اجاره وارد شده‌اند.",
+    "en": "Amounts were filled from the rent and deposit converter."
+  },
+  {
+    "key": "[\"برای رهن کامل، اجاره را صفر بگذارید.\",\"For a full-deposit lease, enter zero rent.\"]",
+    "section": "fee",
+    "fa": "برای رهن کامل، اجاره را صفر بگذارید.",
+    "en": "For a full-deposit lease, enter zero rent."
+  },
+  {
+    "key": "[\"قرارداد اجاره\",\"Rental contract\"]",
+    "section": "fee",
+    "fa": "قرارداد اجاره",
+    "en": "Rental contract"
+  },
+  {
+    "key": "[\"مبالغ قرارداد برای ارجاع نمایش داده می‌شوند. مبنای کمیسیون در این روش، ارزش معاملاتی ملک و ضریب استعلام‌شده است.\",\"Contract amounts are shown for reference. This method uses the property transactional value and confirmed coefficient.\"]",
+    "section": "fee",
+    "fa": "مبالغ قرارداد برای ارجاع نمایش داده می‌شوند. مبنای کمیسیون در این روش، ارزش معاملاتی ملک و ضریب استعلام‌شده است.",
+    "en": "Contract amounts are shown for reference. This method uses the property transactional value and confirmed coefficient."
   }
 ];

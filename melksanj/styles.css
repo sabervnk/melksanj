@@ -338,7 +338,7 @@ body {font-family:var(--cms-font,YekanBakh,Vazirmatn,system-ui,sans-serif)}
 .valuationOffer details{margin-top:8px}
 .valuationMethod summary{cursor:pointer;font-weight:750;color:var(--accent)}
 .valuationBlock .segment{margin-bottom:11px}
-[data-action=use-valuation]{margin-block-start:12px}
+[data-action=use-valuation],[data-action=lease-fee]{margin-block-start:12px}
 .carryNote{display:block;color:var(--mintText);font-size:.81rem;padding-block-start:9px}
 .resultToolbar{justify-content:space-between;align-items:center;gap:8px 14px;border-block-start:1px solid var(--edge);padding-block-start:13px;margin-block-start:16px}
 .resultDownloads,.resultSaves{display:inline-flex;align-items:center;gap:4px}

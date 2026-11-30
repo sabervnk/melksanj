@@ -9,9 +9,9 @@ import { MILLION, PERCENT, LIMIT, normalize, money, percentage, divide, monthlyF
 const $ = id => document.getElementById(id);
 const initial = {
   lang: 'fa', theme: 'light', tab: 'convert', saved: [],
-  convert: { mode: 'split', full: '', share: 50, deposit: '', rent: '', reverseDeposit: '', reverseRent: '', anchor: 'share', rate: '30000' },
+  convert: { full: '', share: 50, deposit: '', rent: '', anchor: 'share', rate: '30000' },
   renewal: { mode: 'target', apply: 'both', deposit: '', rent: '', increase: '', newDeposit: '', newRent: '', rate: '30000' },
-  fee: { mode: 'official', type: 'sale', value: '', factor: '', vat: '', cap: '', tariffs: {}, quote: 'total', price: '', deposit: '', rent: '', custom: '', rate: '30000', tehran: {} },
+  fee: { mode: 'official', type: 'sale', value: '', factor: '', vat: '', cap: '', tariffs: {}, quote: 'total', price: '', deposit: '', rent: '', custom: '', rate: '30000', tehran: {}, incoming: null, imported: false },
   valuation: { priceMode:'total', evidence:'similar', marketValue:'', area:'', meterPrice:'', yield:'', rate:'30000', offers: [
     { price:'', deposit:'', rent:'', adjustment:'' }, { price:'', deposit:'', rent:'', adjustment:'' }, { price:'', deposit:'', rent:'', adjustment:'' }
   ] },
@@ -35,10 +35,24 @@ if (!['total','meter'].includes(state.valuation.priceMode)) state.valuation.pric
 if (!['similar','yield'].includes(state.valuation.evidence)) state.valuation.evidence = 'similar';
 // Old county records stay in local storage. Require freshly confirmed values for rates previously filled by that feature.
 if (state.fee.loadedRate) Object.assign(state.fee, { factor:'', cap:'', loadedRate:null });
-const modes = { convert: ['split', 'reverse'], renewal: ['target', 'actual'], fee: ['tehran', 'official', 'estimate'] };
+const savedConversion = state.convert;
+if (savedConversion.mode === 'reverse') {
+  Object.assign(savedConversion, {full:'', deposit:savedConversion.reverseDeposit ?? '', rent:savedConversion.reverseRent ?? ''});
+}
+delete savedConversion.mode;
+delete savedConversion.reverseDeposit;
+delete savedConversion.reverseRent;
+const modes = { renewal: ['target', 'actual'], fee: ['tehran', 'official', 'estimate'] };
 for (const [group, values] of Object.entries(modes)) if (!values.includes(state[group].mode)) state[group].mode = initial[group].mode;
 if (!['both', 'deposit', 'rent'].includes(state.renewal.apply)) state.renewal.apply = 'both';
-if (!['sale', 'lease', 'full'].includes(state.fee.type)) state.fee.type = 'sale';
+if (!state.fee.tariffs || typeof state.fee.tariffs !== 'object') state.fee.tariffs = {};
+if (state.fee.type === 'full') {
+  state.fee.type = 'lease';
+  state.fee.rent = '0';
+}
+if (!state.fee.tariffs.lease && state.fee.tariffs.full) state.fee.tariffs.lease = state.fee.tariffs.full;
+delete state.fee.tariffs.full;
+if (!['sale', 'lease'].includes(state.fee.type)) state.fee.type = 'sale';
 if (!Array.isArray(state.compare.offers) || state.compare.offers.length < 2 || state.compare.offers.length > 3 || state.compare.offers.some(item => !item || typeof item !== 'object')) state.compare.offers = structuredClone(initial.compare.offers);
 if (!Object.hasOwn(initial, state.tab) || !['convert', 'renewal', 'fee', 'compare', 'valuation'].includes(state.tab)) state.tab = 'convert';
 let storageAvailable = true;
@@ -94,7 +108,7 @@ const btn = (action, label, kind = 'quiet', image = '') => `<button type="button
 const group = (setting, title, entries, active) => `<div class="segment" role="group" aria-label="${title}">${entries.map(([value,label]) => `<button type="button" data-set="${setting}" data-value="${value}" aria-pressed="${active === value}">${label}</button>`).join('')}</div>`;
 const hint = (name, message = '') => `<small class="fieldNote" id="hint-${name}">${message}</small>`;
 const examples = {
-  full:'1000000000', deposit:'500000000', rent:'15000000', reverseDeposit:'500000000', reverseRent:'15000000',
+  full:'1000000000', deposit:'500000000', rent:'15000000',
   newDeposit:'600000000', newRent:'18000000', increase:'20', rate:'30000', value:'100000000',
   factor:'5', cap:'4000000', vat:'10', price:'5000000000', custom:'0.5', months:'12', fee:'5000000'
 };
@@ -173,13 +187,17 @@ const pctOpts = () => ({kind:'decimal', suffix:t('درصد','%')});
 const sample = () => btn('sample', t('بارگذاری نمونه', 'Load example'), 'chip');
 function renderConvert() {
   const s = state.convert;
-  const split = s.mode === 'split';
-  return card(t('تبدیل رهن و اجاره', 'Convert deposit and rent'), t('ببینید با کم یا زیاد کردن پول پیش، اجارهٔ ماهانه چقدر تغییر می‌کند.', 'See how paying a larger or smaller deposit changes monthly rent.'),
-    group('mode', t('جهت تبدیل', 'Conversion direction'), [['split',t('اجاره‌ام چقدر می‌شود؟','How much is the rent?')],['reverse',t('رهن کاملش چقدر است؟','What is the full deposit?')]],s.mode) +
-    (split ? `${intro(t('از کجا شروع کنم؟','How do I start?'),t('مبلغ رهن کامل را وارد کنید. بعد نوار را جابه‌جا کنید یا پول پیش دلخواه را بنویسید.','Enter the full deposit, then move the slider or enter the deposit you want to pay.'))}${field('full',fullLabel(),s.full,{help:t('پولی که برای گرفتن خانه بدون اجارهٔ ماهانه می‌پردازید.','The deposit you would pay with no monthly rent.')})}
-      <div class="presets" aria-label="${t('مبلغ‌های نمونه','Example values')}">${[500000000,1000000000,2000000000].map(value => `<button type="button" class="chip" data-set="full" data-value="${value}" aria-pressed="${money(s.full) === BigInt(value)}">${number(value/1000000)} ${t('میلیون','million')}</button>`).join('')}</div>
-      <div class="sliderBox"><div class="labelLine"><label for="share">${t('چه سهمی را پول پیش بدهید؟', 'How much to pay as a deposit?')}</label><span id="shareText"></span></div><input id="share" type="range" min="0" max="100" step="1" value="${escape(s.share)}" dir="ltr"><div class="rangeEnds" dir="ltr"><span>${t('تمام اجاره', 'All rent')}</span><span>${t('تمام رهن', 'All deposit')}</span></div></div>` : intro(t('چه عددهایی وارد کنم؟','What do I enter?'),t('پول پیش و اجارهٔ پیشنهادی را وارد کنید تا ببینید اگر فقط پول پیش بدهید، مبلغ معادل چقدر است.','Enter the proposed deposit and rent to calculate the equivalent with no monthly rent.'))) +
-    `<div class="fields">${field(split ? 'deposit' : 'reverseDeposit',depositLabel(),split ? s.deposit : s.reverseDeposit)}${field(split ? 'rent' : 'reverseRent',rentLabel(),split ? s.rent : s.reverseRent)}</div>` + rateField(s.rate)) + panel();
+  return card(t('تبدیل رهن و اجاره', 'Convert deposit and rent'),
+    t('رهن کامل یا مبلغ‌های پیشنهادی را وارد کنید و ترکیب دلخواهتان را بسازید.', 'Enter a full deposit or the offered amounts, then adjust the split.'),
+    `<div class="stack">
+      ${intro(t('از کجا شروع کنم؟','How do I start?'),t('اگر رهن کامل را می‌دانید، همان را وارد کنید. برای محاسبه از روی پیشنهاد، از فیلدهای پول پیش و اجاره شروع کنید. مبلغی که در پیشنهاد وجود ندارد، صفر در نظر گرفته می‌شود.','Enter the full deposit if you know it. For an offer, start with the deposit and rent fields. An omitted amount is treated as zero.'))}
+      ${field('full',fullLabel(),s.full,{help:t('مبلغ معادل قرارداد با اجارهٔ ماهانهٔ صفر.','The equivalent contract amount with no monthly rent.')})}
+      <div class="fields">${field('deposit',depositLabel(),s.deposit)}${field('rent',rentLabel(),s.rent)}</div>
+      <div class="sliderBox"><div class="labelLine"><label for="share">${t('سهم رهن از ارزش کل قرارداد','Deposit share of the total value')}</label><span id="shareText"></span></div>
+      <input id="share" type="range" min="0" max="100" step="1" value="${escape(s.share)}" dir="ltr" disabled>
+      <div class="rangeEnds" dir="ltr"><span>${t('تمام اجاره', 'All rent')}</span><span>${t('تمام رهن', 'All deposit')}</span></div></div>
+      <p class="help">${t('نرخ تبدیل پیش‌فرض نمونه است. نرخ توافق‌شده را در تنظیمات زیر وارد کنید.','The default is an example. Enter your agreed conversion rate below.')}</p>
+    </div>` + rateField(s.rate)) + panel();
 }
 function leaseRegistration() {
   return `<aside class="tariffSources">
@@ -211,17 +229,25 @@ function tariffSources() {
   </section>`;
 }
 function feeAmounts(s) {
-  return s.type === 'sale' ? field('price',t('قیمت خرید یا فروش ملک','Agreed sale price'),s.price) :
-    `<div class="fields">${field('deposit',depositLabel(),s.deposit)}${s.type === 'lease' ? field('rent',rentLabel(),s.rent) : ''}</div>`;
+  if (s.type === 'sale') return field('price',t('قیمت خرید یا فروش ملک','Agreed sale price'),s.price);
+  return `<div class="stack">
+    ${s.imported ? `<small class="carryNote">${t('مبالغ از تبدیل رهن و اجاره وارد شده‌اند.','Amounts were filled from the rent and deposit converter.')}</small>` : ''}
+    <div class="fields">${field('deposit',depositLabel(),s.deposit)}${field('rent',rentLabel(),s.rent,{help:t('برای رهن کامل، اجاره را صفر بگذارید.','For a full-deposit lease, enter zero rent.')})}</div>
+  </div>`;
+}
+function feeLeaseAmounts(s) {
+  return {
+    deposit:readMoney('deposit',s.deposit,!blank(s.rent)),
+    rent:readMoney('rent',s.rent,!blank(s.deposit))
+  };
 }
 function renderTehranFee(s) {
   const offer = s.tehran;
   const source = `<a href="${escape(destination('tehran'))}" target="_blank" rel="noopener noreferrer">${t('متن نرخنامهٔ مرجع تهران · ۱۳۹۹','Tehran reference schedule · 1399')}</a>`;
   const fields = s.type === 'sale' ? [['sale',t('درصد از قیمت ملک','Percentage of sale price')]] :
-    [['deposit',t('درصد از پول پیش','Percentage of deposit')],...(s.type === 'lease' ? [['rent',t('درصد از اجارهٔ یک ماه','Percentage of one month’s rent')]] : [])];
+    [['deposit',t('درصد از پول پیش','Percentage of deposit')],['rent',t('درصد از اجارهٔ یک ماه','Percentage of one month’s rent')]];
   const summary = s.type === 'sale' ? t('۰٫۲۵٪ قیمت ملک برای هر طرف', '0.25% of the sale price per party') :
-    s.type === 'lease' ? t('۰٫۵٪ پول پیش و ۲۵٪ اجارهٔ یک ماه برای هر طرف', '0.5% of the deposit plus 25% of one month’s rent per party') :
-    t('۰٫۵٪ پول پیش برای هر طرف','0.5% of the deposit per party');
+    t('۰٫۵٪ پول پیش و ۲۵٪ اجارهٔ یک ماه برای هر طرف', '0.5% of the deposit plus 25% of one month’s rent per party');
   return `<div class="stack">${feeAmounts(s)}
     <div class="reference"><strong>${t('نمونهٔ محاسبه با نرخنامهٔ پیشین تهران','Example using the earlier Tehran tariff')}</strong><p>${summary}</p><p class="help">${t('برای معاملهٔ فعلی، اعتبار نرخ و سقف را از مرجع محل بررسی کنید.','Confirm the current fee and cap with the local authority for your transaction.')}</p>${source}</div></div>
     <details id="tehranDetails" class="inlineDetails"><summary>${t('دیدن یا تغییر درصدها، سقف و مالیات','View or change rates, cap and VAT')}</summary>
@@ -234,15 +260,15 @@ function renderFee() {
   const official = s.mode === 'official';
   return card(t('کمیسیون بنگاه چقدر می‌شود؟','How much is the agent fee?'), t('ببینید هر طرف معامله با احتساب مالیات چقدر می‌پردازد.', 'See what each party would pay including tax.'),
     group('mode',t('روش محاسبهٔ کمیسیون','How to calculate the fee'),[['official',t('با ضریب استعلام‌شده','Use a confirmed coefficient')],['tehran',t('نمونهٔ تهران','Tehran example')],['estimate',t('درصد پیشنهادی بنگاه','Agent’s quote')]],s.mode) +
-    group('type',t('نوع معامله','Transaction type'),[['sale',t('خرید و فروش','Sale')],['lease',t('رهن و اجاره','Deposit & rent')],['full',t('رهن کامل','Full deposit')]],s.type) +
+    group('type',t('نوع معامله','Transaction type'),[['sale',t('خرید و فروش','Sale')],['lease',t('قرارداد اجاره','Rental contract')]],s.type) +
     tariffSources() + (s.type === 'sale' ? '' : leaseRegistration()) + (s.mode === 'tehran' ? renderTehranFee(s) : `<div class="stack">${official ?
       `
+      ${s.type === 'lease' ? feeAmounts(s) + `<p class="help">${t('مبالغ قرارداد برای ارجاع نمایش داده می‌شوند. مبنای کمیسیون در این روش، ارزش معاملاتی ملک و ضریب استعلام‌شده است.','Contract amounts are shown for reference. This method uses the property transactional value and confirmed coefficient.')}</p>` : ''}
       ${field('value',t('ارزش معاملاتی ملک','Property transactional value'),s.value,{help:t('مبلغی که ادارهٔ مالیات برای ملک تعیین می‌کند (مادهٔ ۶۴). آن را از مرجع مربوط بگیرید. قیمت توافقی خرید را اینجا وارد نکنید.','The tax authority’s Article 64 value. Obtain it from the relevant authority. Enter it here instead of the agreed sale price.')})}
       <div class="fields">${field('factor',t('درصد مصوب کمیسیون','Approved fee percentage'),s.factor,{...pctOpts(),help:t('ضریب نرخنامه برای مجموع دو طرف را به درصد وارد کنید. اگر ضریب به‌صورت عدد اعشاری اعلام شده، ابتدا آن را در ۱۰۰ ضرب کنید.','Enter the combined coefficient as a percentage. If the tariff gives a decimal multiplier, multiply it by 100.')})}
       ${field('cap',t('حداکثر کمیسیون دو طرف','Maximum fee for both parties'),s.cap,{help:t('اگر نرخنامه سقف تعیین کرده، مبلغ آن را وارد کنید.','Enter the maximum if the tariff specifies one.')})}</div>` :
       `${intro(t('این بخش چه کمکی می‌کند؟','What is this for?'),t('اگر بنگاه به شما درصدی گفته، آن را وارد کنید تا مبلغ تقریبی را ببینید. برای بررسی تعرفه، حالت «با ضریب استعلام‌شده» را انتخاب کنید.','Enter the percentage quoted by the agent to see an estimate. Use the confirmed-coefficient option to check the tariff.'))}
-       ${s.type === 'sale' ? field('price',t('قیمت توافق‌شدهٔ ملک','Agreed sale price'),s.price) :
-          `<div class="fields">${field('deposit',depositLabel(),s.deposit)}${s.type === 'lease' ? field('rent',rentLabel(),s.rent) : ''}</div><p class="help">${t('در این برآورد، پول پیش به اجاره تبدیل می‌شود و درصد روی مجموع اجارهٔ ماهانه اعمال می‌شود.','This estimate applies the percentage to monthly rent after converting the deposit to its monthly equivalent.')}</p>`}
+       ${feeAmounts(s)}${s.type === 'sale' ? '' : `<p class="help">${t('در این برآورد، پول پیش به اجاره تبدیل می‌شود و درصد روی مجموع اجارهٔ ماهانه اعمال می‌شود.','This estimate applies the percentage to monthly rent after converting the deposit to its monthly equivalent.')}</p>`}
        <div class="fields">${field('custom',t('درصد پیشنهادی بنگاه','Quoted fee percentage'),s.custom,pctOpts())}${select('quote',t('بنگاه این درصد را برای چه کسی گفته؟','Who does this percentage apply to?'),[['total',t('مجموع دو طرف','Both parties combined')],['side',t('هر طرف جداگانه','Each party separately')]],s.quote)}</div>`}
     ${field('vat',t('نرخ مالیات بر ارزش افزوده','VAT rate'),s.vat,{...pctOpts(),help:t('نرخ معتبر را از صورتحساب یا مرجع مربوط بگیرید. اگر مالیات اعمال نمی‌شود، صفر وارد کنید.','Use the applicable rate from the invoice or relevant authority. Enter zero if no tax applies.')})}</div>` +
     (!official && s.type !== 'sale' ? rateField(s.rate) : ''))) + panel();
@@ -437,56 +463,75 @@ const rateLabel = () => t('اجاره ماهانه به‌ازای یک میلی
 function convert() {
   const s = state.convert;
   const rate = readRate(s.rate);
-  let deposit, rent, full;
-  if (s.mode === 'reverse') {
-    deposit = readMoney('reverseDeposit', s.reverseDeposit, !blank(s.reverseRent));
-    rent = readMoney('reverseRent', s.reverseRent, !blank(s.reverseDeposit));
-    if (rate === null || deposit === null || rent === null) return;
-    full = equivalent(deposit, rent, rate);
-    if (full > LIMIT) return flag('reverseRent', t('رهن کامل از بیشینهٔ مبلغ قابل ورود بیشتر است.','The full deposit exceeds the maximum supported amount.'));
+  const locked = !blank(s.full);
+  const sharing = $('share');
+  sharing.disabled = true;
+  $('shareText').textContent = '—';
+  sharing.removeAttribute('aria-valuetext');
+  let full = locked ? readMoney('full', s.full) : null;
+  let deposit = null;
+  let rent = null;
+  if (!locked) {
+    deposit = readMoney('deposit', s.deposit, !blank(s.rent));
+    rent = readMoney('rent', s.rent, !blank(s.deposit));
+    if (deposit !== null && rent !== null && rate !== null) {
+      full = equivalent(deposit, rent, rate);
+      if (full > LIMIT) full = flag('rent', t('رهن کامل از بیشینهٔ مبلغ قابل ورود بیشتر است.','The full deposit exceeds the maximum supported amount.'));
+    }
+    setInput('full', full);
   } else {
-    full = readMoney('full', s.full);
-    const sharing = $('share');
-    sharing.disabled = full === null || full === 0n || rate === null;
-    const share = Math.min(100, Math.max(0, Number(s.share) || 0));
-    $('shareText').textContent = percent(BigInt(share) * 10_000n);
-    sharing.setAttribute('aria-valuetext', $('shareText').textContent);
-    if (full === null || rate === null) {
-      setInput('deposit', s.anchor === 'deposit' ? money(s.deposit) : null);
-      setInput('rent', s.anchor === 'rent' ? money(s.rent) : null);
-      return;
-    }
-    if (s.anchor === 'deposit') {
-      deposit = readMoney('deposit', s.deposit);
-      if (deposit !== null && deposit > full) deposit = flag('deposit', t('مبلغ رهن نمی‌تواند از رهن کامل بیشتر باشد.', 'Deposit cannot exceed the full-deposit value.'));
-    } else if (s.anchor === 'rent') {
-      rent = readMoney('rent', s.rent);
-      const maximum = monthlyFromFull(full, rate);
-      if (rent !== null && rent > maximum) rent = flag('rent', t(`اجارهٔ ماهانه نمی‌تواند از ${amount(maximum)} بیشتر باشد.`, `Monthly rent cannot exceed ${amount(maximum)}.`));
-      if (rent !== null) {
-        const assigned = fullFromMonthly(rent, rate);
-        deposit = full > assigned ? full - assigned : 0n;
+    if (full !== null && rate !== null) {
+      if (s.anchor === 'deposit') {
+        deposit = readMoney('deposit', s.deposit);
+        if (deposit !== null && deposit > full) deposit = flag('deposit', t('مبلغ رهن نمی‌تواند از رهن کامل بیشتر باشد.', 'Deposit cannot exceed the full-deposit value.'));
+      } else if (s.anchor === 'rent') {
+        rent = readMoney('rent', s.rent);
+        const maximum = monthlyFromFull(full, rate);
+        if (rent !== null && rent > maximum) rent = flag('rent', t(`اجارهٔ ماهانه نمی‌تواند از ${amount(maximum)} بیشتر باشد.`, `Monthly rent cannot exceed ${amount(maximum)}.`));
+        if (rent !== null) {
+          const assigned = fullFromMonthly(rent, rate);
+          deposit = full > assigned ? full - assigned : 0n;
+        }
+      } else {
+        const share = Math.round(Math.min(100, Math.max(0, Number(s.share) || 0)));
+        deposit = divide(full * BigInt(share), 100n);
       }
-    } else {
-      deposit = divide(full * BigInt(share), 100n);
+      if (s.anchor !== 'rent' && deposit !== null) rent = monthlyFromFull(full - deposit, rate);
     }
-    if (s.anchor !== 'rent') rent = deposit == null ? null : monthlyFromFull(full - deposit, rate);
-    if (s.anchor !== 'deposit') setInput('deposit', deposit ?? null);
-    if (s.anchor !== 'rent') setInput('rent', rent ?? null);
-    if (deposit == null || rent == null) return;
-    const currentShare = s.anchor === 'share' || full === 0n ? share : Number(divide(deposit * 100n, full));
-    sharing.value = currentShare;
-    $('shareText').textContent = percent(BigInt(currentShare) * 10_000n);
-    sharing.setAttribute('aria-valuetext', $('shareText').textContent);
+    if (s.anchor !== 'deposit') setInput('deposit', deposit);
+    if (s.anchor !== 'rent') setInput('rent', rent);
   }
-  const reversed = s.mode === 'reverse';
-  const lead = reversed ? [equivalentLabel(), full] : [rentLabel(), rent];
-  const other = reversed ? [[depositLabel(),deposit],[rentLabel(),rent]] : [[depositLabel(),deposit],[fullLabel(),full]];
+  if (full === null || rate === null || deposit === null || rent === null) return;
+  const share = full === 0n ? 0n : divide(deposit * 100n, full);
+  sharing.value = String(share);
+  sharing.disabled = full === 0n;
+  $('shareText').textContent = percent(share * 10_000n);
+  sharing.setAttribute('aria-valuetext', $('shareText').textContent);
+  const lead = [equivalentLabel(), full];
+  const other = [[depositLabel(),deposit],[rentLabel(),rent]];
+  const transfer = full > 0n ? btn('lease-fee',t('رفتن به کمیسیون اجاره','Go to rental commission'),'quiet','bill') : '';
   show(metric(...lead, true) + `<div class="figures">${other.map(entry => metric(...entry)).join('')}</div>` +
-    row(rateLabel(), amount(rate)) +
-    (reversed ? `<span class="carryNote">${t('با انتخاب «اجاره‌ام چقدر می‌شود؟» همین رهن کامل وارد فرم می‌شود.','Switch to “How much is the rent?” to use this full-deposit amount.')}</span>` : '') +
-    `<p class="note">${reversed ? t('مبلغ رهن و معادلِ رهنِ اجارهٔ ماهانه با هم جمع می‌شوند.','Add the deposit to the deposit equivalent of the monthly rent.') : t('هر بخش از رهن کامل که پرداخت نشود، به اجارهٔ ماهانه تبدیل می‌شود.','The portion of the full deposit that is left unpaid converts to monthly rent.')}</p>`,
-    [lead,...other,[rateLabel(),rate]].map(([label,value])=>withLabel(label,amount(value))), { deposit, rent, full });
+    row(rateLabel(), amount(rate)) + transfer,
+    [lead,...other,[rateLabel(),rate]].map(([label,value])=>withLabel(label,amount(value))), { deposit, rent, full, rate });
+}
+function rememberConversion() {
+  const values = report?.primary;
+  state.fee.incoming = values?.full > 0n ? {
+    deposit:String(values.deposit), rent:String(values.rent), rate:String(values.rate)
+  } : null;
+}
+function changeFeeType(type) {
+  const s = state.fee;
+  if (s.type === type) return;
+  s.tariffs[s.type] = {factor:s.factor, cap:s.cap};
+  const previous = s.tariffs[type];
+  Object.assign(s,{type,factor:previous?.factor ?? '',cap:previous?.cap ?? ''});
+}
+function useConversionInFee() {
+  const s = state.fee;
+  if (!s.incoming) return;
+  changeFeeType('lease');
+  Object.assign(s, s.incoming, {incoming:null,imported:true});
 }
 function warnRenewal(high) {
   const date = tehranDay();
@@ -563,8 +608,7 @@ function fee() {
     basis = t('قیمت معامله','Sale price');
   } else {
     const rate = readRate(s.rate);
-    const deposit = readMoney('deposit', s.deposit, s.type === 'lease' && !blank(s.rent));
-    const rent = s.type === 'full' ? 0n : readMoney('rent', s.rent, !blank(s.deposit));
+    const {deposit, rent} = feeLeaseAmounts(s);
     if (rate !== null && deposit !== null && rent !== null) numerator = deposit * rate + rent * MILLION;
     denominator = MILLION;
     conversionRate = rate;
@@ -590,18 +634,15 @@ function fee() {
     [[label,amount(values.total)],[first,amount(values.first)],[second,amount(values.second)],...rows].map(entry=>withLabel(...entry)).concat(official ? [destination('regulation'),note] : [note]));
 }
 function calculateTehranFee(s) {
-  const names = s.type === 'sale' ? ['sale'] : s.type === 'lease' ? ['deposit','rent'] : ['deposit'];
+  const amounts = s.type === 'sale' ? {price:readMoney('price',s.price)} : feeLeaseAmounts(s);
+  const names = s.type === 'sale' ? ['sale'] : amounts.rent === 0n ? ['deposit'] : ['deposit','rent'];
   const rates = Object.fromEntries([...names,'vat'].map(name=>[name,readPercent('tehran-'+name,s.tehran[name] ?? tehranReference[name],0n,PERCENT)]));
   const cap = blank(s.tehran.cap) ? null : readMoney('tehran-cap',s.tehran.cap);
   const edited = [...names,'vat'].some(name=>rates[name] !== percentage(tehranReference[name])) || !blank(s.tehran.cap);
   if (edited) warn(t('مبنای محاسبه را تغییر دادید','You changed the calculation basis'),
     t('این نتیجه با درصد، سقف یا مالیات دلخواه شما حساب می‌شود. برای برگشت، «برگرداندن نرخ‌های پیش‌فرض» را بزنید.','The result uses your override. Choose Restore default rates to undo the override.'),destination('tehran'));
-  const amounts = s.type === 'sale' ? {price:readMoney('price',s.price)} : {
-    deposit:readMoney('deposit',s.deposit,s.type === 'lease' && !blank(s.rent)),
-    rent:s.type === 'full' ? 0n : readMoney('rent',s.rent,!blank(s.deposit))
-  };
   if (issue || Object.values(amounts).some(value=>value === null) || Object.values(rates).some(value=>value === null)) return;
-  const values = tehranFee(s.type,amounts,rates,rates.vat,cap);
+  const values = tehranFee(s.type,amounts,{rent:0n,...rates},rates.vat,cap);
   const resultLabel = t('مجموع پرداخت دو طرف','Total paid by both parties');
   const first = s.type === 'sale' ? t('سهم خریدار','Buyer’s share') : t('سهم مستأجر','Tenant’s share');
   const second = s.type === 'sale' ? t('سهم فروشنده','Seller’s share') : t('سهم موجر','Landlord’s share');
@@ -730,7 +771,7 @@ async function exportResult(format) {
   const card = document.querySelector('.resultStage');
   const snapshot = card.cloneNode(true);
   snapshot.querySelector('.resultActions')?.remove();
-  snapshot.querySelector('[data-action=use-valuation]')?.remove();
+  snapshot.querySelector('[data-action=use-valuation],[data-action=lease-fee]')?.remove();
   const brand = document.createElement('footer');
   brand.className = 'exportBrand';
   const credit = document.createElement('strong');
@@ -786,7 +827,7 @@ function calculate() {
   const notices = warningMarkup();
   if ($('warnings').innerHTML !== notices) $('warnings').innerHTML = notices;
   const empty = ({
-    convert: state.convert.mode === 'split' ? t('برای شروع، مبلغ رهن کامل را در فرم بنویسید یا یکی از مبلغ‌های نمونه را بزنید.','Enter the full deposit or choose an example amount.') : t('پول پیش، اجاره یا هر دو را وارد کنید.','Enter the deposit, rent, or both.'),
+    convert: t('رهن کامل یا مبلغ‌های پیشنهاد را وارد کنید تا نتیجه نمایش داده شود.','Enter the full deposit or the offered amounts to see the result.'),
     renewal: state.renewal.mode === 'target' ? t('پول پیش و اجارهٔ فعلی و درصد تغییر را وارد کنید.','Enter the current deposit, rent, and percentage change.') : t('پول پیش و اجارهٔ هر دو قرارداد را وارد کنید.','Enter the deposit and monthly rent for both contracts.'),
     valuation: t('ارزش ملک، نرخ تبدیل و دادهٔ بازار را وارد کنید تا برآورد رهن نمایش داده شود.','Enter the property value, conversion rate and market evidence to see the estimate.'),
     fee: state.fee.mode === 'tehran' ? t('مبلغ معامله را بنویسید. سهم هر نفر همین‌جا نمایش داده می‌شود.','Enter your transaction amount to see each person’s share.') : t('مبلغ و نرخ لازم را در فرم وارد کنید تا سهم هر نفر مشخص شود.','Enter the amount and applicable rate to see each party’s share.'),
@@ -821,13 +862,20 @@ function inputsChanged(input) {
     working.offers[Number(index)][part] = raw;
   } else {
     working[fieldName] = raw;
-    if (state.tab === 'convert' && working.mode === 'split' && ['deposit','rent'].includes(fieldName)) working.anchor = fieldName;
+    if (state.tab === 'convert' && fieldName === 'full') {
+      working.anchor = 'share';
+      if (blank(raw)) Object.assign(working,{deposit:'',rent:''});
+    } else if (state.tab === 'convert' && ['deposit','rent'].includes(fieldName)) {
+      working.anchor = fieldName;
+    }
+    if (state.tab === 'fee' && ['deposit','rent'].includes(fieldName)) {
+      working.imported = false;
+      $('workspace').querySelector('.carryNote')?.remove();
+    }
   }
-  if (state.tab === 'convert' && fieldName === 'full') {
-    $('workspace').querySelectorAll('[data-set=full]').forEach(button=>button.setAttribute('aria-pressed',money(raw) === BigInt(button.dataset.value)));
-  }
-  persist();
   calculate();
+  if (state.tab === 'convert') rememberConversion();
+  persist();
 }
 function updateAmenity(input) {
   const { offer, amenity } = input.dataset;
@@ -848,10 +896,11 @@ $('workspace').addEventListener('input', event => {
   if (input.matches('[data-amenity]')) { updateAmenity(input); return; }
   if (input.matches('[data-field]')) inputsChanged(input);
   if (input.id === 'share') {
-    state.convert.anchor = 'share';
-    state.convert.share = Number(input.value);
-    persist();
+    if (!report?.primary) return;
+    Object.assign(state.convert,{full:String(report.primary.full),anchor:'share',share:Number(input.value)});
     calculate();
+    rememberConversion();
+    persist();
   }
 });
 $('workspace').addEventListener('compositionend', event => {
@@ -936,6 +985,7 @@ document.addEventListener('click', event => {
   if (!button) return;
   if (button.dataset.tab) {
     state.tab = button.dataset.tab;
+    if (state.tab === 'fee') useConversionInFee();
     persist();
     render();
     if (sectionNav.classList.contains('isDocked')) $('workspace').scrollIntoView({ block:'start' });
@@ -944,23 +994,8 @@ document.addEventListener('click', event => {
   if (button.dataset.set) {
     const { set, value } = button.dataset;
     const group = state[state.tab];
-    if (state.tab === 'convert' && set === 'mode' && value === 'reverse' && group.mode !== value &&
-        blank(group.reverseDeposit) && blank(group.reverseRent) && report?.primary) {
-      group.reverseDeposit = String(report.primary.deposit);
-      group.reverseRent = String(report.primary.rent);
-    }
-    if (state.tab === 'convert' && set === 'mode' && value === 'split' && group.mode !== value && report?.primary?.full <= LIMIT) {
-      group.full = String(report.primary.full);
-      group.anchor = 'share';
-    }
-    if (state.tab === 'fee' && set === 'type' && group.type !== value) {
-      group.tariffs[group.type] = { factor: group.factor, cap: group.cap };
-      const prior = group.tariffs[value];
-      group.factor = prior?.factor ?? '';
-      group.cap = prior?.cap ?? '';
-    }
-    group[set] = value;
-    if (state.tab === 'convert' && set === 'full') group.anchor = 'share';
+    if (state.tab === 'fee' && set === 'type') changeFeeType(value);
+    else group[set] = value;
     persist();
     updateView(`[data-set="${set}"][data-value="${value}"]`);
     return;
@@ -980,9 +1015,10 @@ document.addEventListener('click', event => {
     }
     case 'reset': {
       const active = state.tab;
-      const archivedRates = state.fee.localRates;
+      const {type, mode, localRates} = state.fee;
       state[active] = structuredClone(initial[active]);
-      if (active === 'fee' && archivedRates) state.fee.localRates = archivedRates;
+      if (active === 'convert') state.fee.incoming = null;
+      if (active === 'fee') Object.assign(state.fee,{type,mode,localRates});
       persist();
       render();
       $('workspace').querySelector('[data-action=reset]').focus({ preventScroll:true });
@@ -992,11 +1028,22 @@ document.addEventListener('click', event => {
     case 'use-valuation': {
       if (state.tab !== 'valuation' || !report?.primary || report.primary.full > LIMIT) break;
       const { full, rate } = report.primary;
-      Object.assign(state.convert, { mode:'split', full:String(full), rate:String(rate), anchor:'share' });
+      Object.assign(state.convert, { full:String(full), rate:String(rate), anchor:'share' });
       state.tab = 'convert';
-      persist();
       updateView('#in-full');
+      rememberConversion();
+      persist();
       $('workspace').scrollIntoView({ block:'start' });
+      break;
+    }
+    case 'lease-fee': {
+      if (state.tab !== 'convert' || !report?.primary) break;
+      rememberConversion();
+      useConversionInFee();
+      state.tab = 'fee';
+      persist();
+      updateView('#in-deposit');
+      $('workspace').scrollIntoView({block:'start'});
       break;
     }
     case 'reset-tehran':
