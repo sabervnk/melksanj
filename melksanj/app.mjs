@@ -211,11 +211,11 @@ function renderRenewal() {
   const s = state.renewal;
   const target = s.mode === 'target';
   return card(t('محاسبهٔ تمدید قرارداد', 'Calculate contract renewal'), t('مبلغ تمدید را از روی درصد پیشنهادی حساب کنید یا ببینید پیشنهاد جدید چند درصد فرق دارد.', 'Calculate renewal from a proposed percentage or see how much the new offer changes the total.'),
-    leaseRegistration() + group('mode',t('روش تمدید','Renewal method'),[['target',t('درصد تغییر را می‌دانم','I know the percentage')],['actual',t('مبلغ‌های جدید را می‌دانم','I know the new amounts')]],s.mode) +
+    group('mode',t('روش تمدید','Renewal method'),[['target',t('درصد تغییر را می‌دانم','I know the percentage')],['actual',t('مبلغ‌های جدید را می‌دانم','I know the new amounts')]],s.mode) +
     `<div class="stack"><div><div class="labelLine"><span>${t('قرارداد فعلی', 'Current contract')}</span>${sample()}</div><div class="fields">${field('deposit',depositLabel(),s.deposit)}${field('rent',rentLabel(),s.rent)}</div></div>
     ${target ? `<div>${field('increase',t('درصد تغییر ارزش کل قرارداد','Change in total contract value'),s.increase,pctOpts())}<p class="help">${t('درصد روی مجموع ارزش پول پیش و اجاره اعمال می‌شود. برای کاهش، درصد منفی مثل ۱۰− وارد کنید.', 'The percentage applies to the combined value of the deposit and rent. Enter a negative percentage, such as −10, for a decrease.')}</p></div>
     <div><span class="label">${t('اعمال تغییر روی','Apply change to')}</span>${group('apply',t('اعمال تغییر روی','Apply change to'),[['both',t('رهن و اجاره','Both')],['deposit',t('فقط رهن','Deposit only')],['rent',t('فقط اجاره','Rent only')]],s.apply)}</div>` :
-    `<div><span class="label">${t('قرارداد جدید','New contract')}</span><div class="fields">${field('newDeposit',depositLabel(),s.newDeposit)}${field('newRent',rentLabel(),s.newRent)}</div></div>`}</div>` + rateField(s.rate)) + panel();
+    `<div><span class="label">${t('قرارداد جدید','New contract')}</span><div class="fields">${field('newDeposit',depositLabel(),s.newDeposit)}${field('newRent',rentLabel(),s.newRent)}</div></div>`}</div>` + leaseRegistration() + rateField(s.rate)) + panel();
 }
 function tariffSources() {
   return `<section class="tariffSources">
