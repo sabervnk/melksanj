@@ -338,8 +338,7 @@ body {font-family:var(--cms-font,YekanBakh,Vazirmatn,system-ui,sans-serif)}
 .tariffLinks a:hover{text-decoration:underline}
 .valuationStack{display:grid;gap:12px}
 .valuationBlock,.valuationMethod{padding:14px;background:var(--paper);border:1px solid var(--edge);border-radius:16px;min-width:0}
-.valuationBlock h3{display:flex;align-items:center;gap:8px;font-size:.96rem;margin-bottom:10px}
-.valuationBlock h3 span{display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:var(--mint);color:var(--mintText);font-size:.78rem}
+.valuationBlock h3{font-size:.96rem;margin-bottom:10px}
 .valuationOffer{padding:12px;margin-block-start:9px;border:1px solid var(--edge);border-radius:13px;background:var(--solid)}
 .valuationOffer h4{margin:0 0 7px;color:var(--mintText);font-size:.87rem}
 .valuationOffer details{margin-top:8px}

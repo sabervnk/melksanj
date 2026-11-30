@@ -1424,14 +1424,14 @@ export const catalog = [
   {
     "key": "[\"۲. مبلغ‌ها را وارد کنید\",\"2. Enter your amounts\"]",
     "section": "shared",
-    "fa": "۲. مبلغ‌ها را وارد کنید",
-    "en": "2. Enter your amounts"
+    "fa": "مبلغ‌ها را وارد کنید",
+    "en": "Enter your amounts"
   },
   {
     "key": "[\"۳. نتیجه و خروجی\",\"3. Review and export\"]",
     "section": "shared",
-    "fa": "۳. نتیجه و خروجی",
-    "en": "3. Review and export"
+    "fa": "نتیجه و خروجی",
+    "en": "Review and export"
   },
   {
     "key": "[\"انتخاب محاسبه‌گر\",\"Choose a calculator\"]",

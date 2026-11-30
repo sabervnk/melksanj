@@ -138,7 +138,12 @@ function select(name, label, entries, value) {
 }
 const rateField = value => `<div class="rateLine"><details id="rateDetails"><summary id="rateSummary"></summary>${field('rate', t('اجارهٔ ماهانه به‌ازای هر یک میلیون تومان رهن', 'Monthly rent per one million toman of deposit'), value)}<p class="help">${t('نرخ تبدیل را مطابق توافق یا پیشنهاد وارد کنید.', 'Enter the conversion rate used in your offer or agreement.')}</p></details></div>`;
 const intro = (title, message) => `<div class="inlineGuide"><strong>${title}</strong><p>${message}</p></div>`;
-const step = (isResult, image) => `<div class="step"><span class="tile">${icon(image)}</span><span>${isResult ? t('۳. نتیجه و خروجی','3. Review and export') : t('۲. مبلغ‌ها را وارد کنید','2. Enter your amounts')}</span></div>`;
+function step(isResult, image) {
+  // Keep the existing CMS keys so published translations remain available.
+  const title = isResult ? t('۳. نتیجه و خروجی','3. Review and export') : t('۲. مبلغ‌ها را وارد کنید','2. Enter your amounts');
+  const label = title.replace(/^\s*[0-9۰-۹٠-٩]+\.\s+/u, '');
+  return `<div class="step"><span class="tile">${icon(image)}</span><span>${label}</span></div>`;
+}
 const reset = () => btn('reset',t('پاک کردن فرم','Clear form'),'quiet reset', 'renew');
 const warningsPanel = () => '<div id="warnings" class="warnings" aria-live="polite"></div>';
 const card = (title, description, contents, wide = false) => `<article class="card glass ${wide ? 'wide' : ''}"><div class="stageBar">${step(false,'input')}${reset()}</div><div class="cardHead"><div><h2>${title}</h2><p>${description}</p></div></div>${contents}<div id="error" class="notice" role="status"></div><button type="button" class="quiet jumpResult" data-action="jump-result">${icon('calc')}${t('دیدن نتیجه','See result')}</button></article>`;
@@ -315,9 +320,9 @@ function renderValuation() {
   return card(t('ارزش ملک من چقدر رهن می‌دهد؟','What full deposit does this property support?'),
     t('یک برآورد قابل‌مقایسه برای مذاکره، با فرض‌ها و داده‌هایی که خودت وارد می‌کنی.','Build a negotiation estimate from market evidence and your own assumptions.'),
     `<div class="valuationStack">
-      <section class="valuationBlock"><h3><span>A</span>${t('ارزش ملک شما','Your property value')}</h3>${price}</section>
-      <section class="valuationBlock"><h3><span>B</span>${t('شواهد بازار','Market evidence')}</h3>${evidence}</section>
-      <section class="valuationBlock"><h3><span>C</span>${t('نرخ تبدیل توافقی','Agreed conversion rate')}</h3>
+      <section class="valuationBlock"><h3>${t('ارزش ملک شما','Your property value')}</h3>${price}</section>
+      <section class="valuationBlock"><h3>${t('شواهد بازار','Market evidence')}</h3>${evidence}</section>
+      <section class="valuationBlock"><h3>${t('نرخ تبدیل توافقی','Agreed conversion rate')}</h3>
         ${field('rate',rateLabel(),s.rate,{help:t('نرخ ماهانه برای تبدیل هر یک میلیون تومان پول پیش به اجاره. مقدار اولیه صرفاً نمونه و قابل‌تغییر است.','Monthly rent equivalent for one million toman of deposit. The initial value is an editable example.')})}
       </section>
       <details class="valuationMethod">
