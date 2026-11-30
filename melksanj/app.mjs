@@ -774,6 +774,8 @@ async function exportResult(format) {
   exporting = true;
   const card = document.querySelector('.resultStage');
   const snapshot = card.cloneNode(true);
+  snapshot.dir = document.documentElement.dir;
+  snapshot.lang = document.documentElement.lang;
   snapshot.querySelector('.resultActions')?.remove();
   snapshot.querySelector('[data-action=use-valuation],[data-action=lease-fee]')?.remove();
   const brand = document.createElement('footer');
@@ -801,12 +803,11 @@ async function exportResult(format) {
     }
     brand.before(references);
   }
-  const width = card.getBoundingClientRect().width;
   const refresh = () => $('workspace').querySelectorAll('[data-action^=export-]').forEach(button => button.disabled = exporting || !report);
   refresh();
   try {
     const { downloadResult } = await import('./result-export.mjs');
-    await downloadResult(snapshot, { width, format });
+    await downloadResult(snapshot, { format });
   } catch (error) {
     console.error('Melksanj export failed', error);
     notify(t('خروجی ساخته نشد. دوباره تلاش کنید.', 'Could not create the export. Try again.'));
