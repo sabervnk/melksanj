@@ -1435,19 +1435,19 @@ export const catalog = [
   },
   {
     "key": "[\"انتخاب محاسبه‌گر\",\"Choose a calculator\"]",
-    "section": "shared",
+    "section": "legacy",
     "fa": "انتخاب محاسبه‌گر",
     "en": "Choose a calculator"
   },
   {
     "key": "[\"وارد کردن مبلغ‌ها\",\"Enter amounts\"]",
-    "section": "shared",
+    "section": "legacy",
     "fa": "وارد کردن مبلغ‌ها",
     "en": "Enter amounts"
   },
   {
     "key": "[\"نتیجه و دریافت خروجی\",\"Review and export\"]",
-    "section": "shared",
+    "section": "legacy",
     "fa": "نتیجه و دریافت خروجی",
     "en": "Review and export"
   },

@@ -32,7 +32,7 @@ export const themeGroups = [
       ['heroBadge', 'متن نشان بالای تیتر', 'Hero badge text', '#ffd2c6', '#ffd2c6']
     ]
   }, {
-    label: ['منوی محاسبه‌گرها و مراحل', 'Calculator menu and steps'],
+    label: ['منوی محاسبه‌گرها', 'Calculator menu'],
     fields: [
       ['navSurface', 'پس‌زمینهٔ نوار منو', 'Menu bar background', '#ffffff', '#202e3b'],
       ['navPinned', 'پس‌زمینهٔ منوی چسبان هنگام اسکرول', 'Sticky menu background', '#ffffff', '#202e3b'],
@@ -42,9 +42,6 @@ export const themeGroups = [
       ['navHoverText', 'متن گزینهٔ منو زیر نشانگر', 'Menu item hover text', '#3c4b58', '#c3cdd8'],
       ['navActive', 'سطح گزینهٔ انتخاب‌شدهٔ منو', 'Selected menu item background', '#e2b8ad', '#815c51'],
       ['navActiveText', 'متن گزینهٔ انتخاب‌شدهٔ منو', 'Selected menu item text', '#862e1b', '#ffd4c6'],
-      ['stepSurface', 'پس‌زمینهٔ مراحل عادی', 'Step backgrounds', '#ffffff', '#202e3b'],
-      ['stepActive', 'پس‌زمینهٔ مرحلهٔ فعلی', 'Current step background', '#e2b8ad', '#815c51'],
-      ['stepActiveText', 'متن مرحلهٔ فعلی', 'Current step text', '#862e1b', '#ffd4c6']
     ]
   }, {
     label: ['دکمه‌ها و حالت‌های تعاملی', 'Buttons and interaction states'],
@@ -97,9 +94,13 @@ export const themeGroups = [
     ]
   }
 ];
-export const themeFields = Object.fromEntries(
-  themeGroups.flatMap(({ fields }) => fields.map(([key, ...details]) => [key, details]))
-);
+export const themeFields = {
+  ...Object.fromEntries(themeGroups.flatMap(({fields}) => fields.map(([key, ...details]) => [key, details]))),
+  // Accept colors that may still be present in existing CMS records.
+  stepSurface: null,
+  stepActive: null,
+  stepActiveText: null
+};
 const inheritedThemeKeys = new Set([
   'bg','ink','sub','muted','paper','solid','edge','accent','mint','mintText',
   'focus','error','warningBg','warningText','warningEdge'

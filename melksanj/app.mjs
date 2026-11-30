@@ -152,7 +152,6 @@ function frame() {
   document.documentElement.dataset.theme = state.theme === 'dark' ? 'dark' : 'light';
   applyTheme(content);
   document.title = raw('ملک‌سنج | محاسبه‌گر رهن و اجاره', 'Melksanj | Deposit and rent calculator');
-  delete $('steps').dataset.ready;
   $('skip').textContent = raw('رفتن به محتوای اصلی', 'Skip to content');
   $('top').innerHTML = `<a class="brand" href="${escape(destination('home'))}" aria-label="${t('ملک‌سنج', 'Melksanj')}"><img src="mark.svg" alt=""><span><strong>${t('ملک‌سنج', 'Melksanj')}</strong><small>${t('محاسبه‌گر املاک', 'Property calculator')}</small></span></a>
   <div class="actions">
@@ -758,16 +757,6 @@ function valuation() {
 }
 
 const calculators = {valuation,convert,renewal,fee,compare};
-function showSteps() {
-  const steps = [
-    [t('انتخاب محاسبه‌گر', 'Choose a calculator'), 'nav'],
-    [t('وارد کردن مبلغ‌ها', 'Enter amounts'), 'workspace'],
-    [t('نتیجه و دریافت خروجی', 'Review and export'), 'result-heading']
-  ];
-  $('steps').innerHTML = steps.map(([title, id], index) =>
-    `<li><a href="#${id}" ${index === (report ? 2 : 1) ? 'aria-current="step"' : ''}>
-    <span aria-hidden="true">${number(index + 1)}</span>${title}</a></li>`).join('');
-}
 let exporting = false;
 async function exportResult(format) {
   if (exporting || !report) return;
@@ -843,10 +832,6 @@ function calculate() {
   if ($('result').innerHTML !== html) $('result').innerHTML = html;
   $('workspace').querySelectorAll('[data-action=copy],[data-action=save],[data-action^=export-]').forEach(button =>
     button.disabled = !report || (exporting && button.dataset.action.startsWith('export-')));
-  if ($('steps').dataset.ready !== String(Boolean(report))) {
-    $('steps').dataset.ready = Boolean(report);
-    showSteps();
-  }
 }
 
 function inputsChanged(input) {
