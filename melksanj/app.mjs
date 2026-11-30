@@ -465,12 +465,10 @@ function convert() {
   const rate = readRate(s.rate);
   const locked = !blank(s.full);
   const sharing = $('share');
-  sharing.disabled = true;
-  $('shareText').textContent = '—';
-  sharing.removeAttribute('aria-valuetext');
   let full = locked ? readMoney('full', s.full) : null;
   let deposit = null;
   let rent = null;
+  const requestedShare = Math.round(Math.min(100, Math.max(0, Number(s.share) || 0)));
   if (!locked) {
     deposit = readMoney('deposit', s.deposit, !blank(s.rent));
     rent = readMoney('rent', s.rent, !blank(s.deposit));
@@ -493,20 +491,26 @@ function convert() {
           deposit = full > assigned ? full - assigned : 0n;
         }
       } else {
-        const share = Math.round(Math.min(100, Math.max(0, Number(s.share) || 0)));
-        deposit = divide(full * BigInt(share), 100n);
+        deposit = divide(full * BigInt(requestedShare), 100n);
       }
       if (s.anchor !== 'rent' && deposit !== null) rent = monthlyFromFull(full - deposit, rate);
     }
     if (s.anchor !== 'deposit') setInput('deposit', deposit);
     if (s.anchor !== 'rent') setInput('rent', rent);
   }
-  if (full === null || rate === null || deposit === null || rent === null) return;
-  const share = full === 0n ? 0n : divide(deposit * 100n, full);
-  sharing.value = String(share);
-  sharing.disabled = full === 0n;
-  $('shareText').textContent = percent(share * 10_000n);
-  sharing.setAttribute('aria-valuetext', $('shareText').textContent);
+  const valid = full !== null && rate !== null && deposit !== null && rent !== null;
+  const enabled = valid && full > 0n;
+  if (sharing.disabled === enabled) sharing.disabled = !enabled;
+  const shareText = $('shareText');
+  if (!valid) {
+    shareText.textContent = '—';
+    sharing.removeAttribute('aria-valuetext');
+    return;
+  }
+  const share = !enabled ? '0' : String(locked && s.anchor === 'share' ? requestedShare : divide(deposit * 100n, full));
+  if (sharing.value !== share) sharing.value = share;
+  shareText.textContent = percent(BigInt(sharing.value) * 10_000n);
+  sharing.setAttribute('aria-valuetext', shareText.textContent);
   const lead = [equivalentLabel(), full];
   const other = [[depositLabel(),deposit],[rentLabel(),rent]];
   const transfer = full > 0n ? btn('lease-fee',t('رفتن به کمیسیون اجاره','Go to rental commission'),'quiet','bill') : '';
@@ -900,7 +904,6 @@ $('workspace').addEventListener('input', event => {
     Object.assign(state.convert,{full:String(report.primary.full),anchor:'share',share:Number(input.value)});
     calculate();
     rememberConversion();
-    persist();
   }
 });
 $('workspace').addEventListener('compositionend', event => {
@@ -927,6 +930,7 @@ $('workspace').addEventListener('focusout', event => {
 });
 $('workspace').addEventListener('change', event => {
   const input = event.target;
+  if (input.id === 'share') { persist(); return; }
   if (!input.matches('[data-select]')) return;
   state[state.tab][input.dataset.select] = input.value;
   persist();
