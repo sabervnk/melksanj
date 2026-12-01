@@ -171,10 +171,30 @@ input[type=range]:active:not(:disabled){cursor:grabbing}
 .feeStatus p{margin-block-start:2px;font-size:.84rem;font-weight:650}
 .feeStatus--above{--fee-status-ink:#9c2428;--fee-status-surface:#fff0ef;--fee-status-edge:#e8a5a3}
 .feeStatus--below{--fee-status-ink:#175d44;--fee-status-surface:#e8f6ee;--fee-status-edge:#8bc2a9}
-.feeStatus--historical{--fee-status-ink:#75400b;--fee-status-surface:#fff3dc;--fee-status-edge:#e3bb87}
+.feeStatus[data-benchmark]{
+  grid-template-columns:auto minmax(0,1fr);gap:5px 12px;
+  padding:13px 14px;background:linear-gradient(120deg,var(--fee-status-surface),var(--fee-status-tint));
+}
+.feeStatus[data-benchmark=above]{
+  --fee-status-ink:#71390d;--fee-status-surface:#ffe6cb;--fee-status-tint:#fff5e8;--fee-status-edge:#e1a97a;
+}
+.feeStatus[data-benchmark=below]{
+  --fee-status-ink:#12534e;--fee-status-surface:#d7f1e9;--fee-status-tint:#f0faf5;--fee-status-edge:#81bbaa;
+}
+.feeStatusIcon{
+  grid-row:span 2;display:grid;place-items:center;inline-size:37px;block-size:37px;
+  align-self:start;border-radius:11px;background:color-mix(in srgb,var(--fee-status-ink) 11%,transparent);
+}
+.feeStatus .feeStatusDifference{margin:0;font-size:.78rem;font-weight:600}
+.feeStatusDifference b{font-size:1.05rem;font-variant-numeric:tabular-nums}
 :root[data-theme=dark] .feeStatus--above{--fee-status-ink:#ffb8b3;--fee-status-surface:#44252c;--fee-status-edge:#a96264}
 :root[data-theme=dark] .feeStatus--below{--fee-status-ink:#a0e8c8;--fee-status-surface:#1d3a32;--fee-status-edge:#558d79}
-:root[data-theme=dark] .feeStatus--historical{--fee-status-ink:#f6d19a;--fee-status-surface:#413423;--fee-status-edge:#977553}
+:root[data-theme=dark] .feeStatus[data-benchmark=above]{
+  --fee-status-ink:#ffd1a6;--fee-status-surface:#4a2e21;--fee-status-tint:#35271f;--fee-status-edge:#ad7652;
+}
+:root[data-theme=dark] .feeStatus[data-benchmark=below]{
+  --fee-status-ink:#a8e7d6;--fee-status-surface:#1b4138;--fee-status-tint:#20302d;--fee-status-edge:#5e9d8b;
+}
 .resultActions{margin-top:15px}
 .quiet{background:var(--paper);color:var(--accent)}
 .button .icon,.quiet .icon,.topAction .icon{width:17px;height:17px}

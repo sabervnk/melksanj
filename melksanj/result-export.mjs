@@ -33,7 +33,12 @@ const sheetStyles = `
   .sheet .feeStatus strong {display:block}
   .sheet .feeStatus--above {background:#fff0ef;color:#9c2428;border-color:#e8a5a3;border-inline-start-color:currentColor}
   .sheet .feeStatus--below {background:#e8f6ee;color:#175d44;border-color:#8bc2a9;border-inline-start-color:currentColor}
-  .sheet .feeStatus--historical {background:#fff3dc;color:#75400b;border-color:#e3bb87;border-inline-start-color:currentColor}
+  .sheet .feeStatus[data-benchmark] {gap:3px 10px}
+  .sheet .feeStatus[data-benchmark=above] {background:#ffe6cb;color:#71390d;border-color:#e1a97a;border-inline-start-color:currentColor}
+  .sheet .feeStatus[data-benchmark=below] {background:#d7f1e9;color:#12534e;border-color:#81bbaa;border-inline-start-color:currentColor}
+  .sheet .feeStatusIcon {grid-row:span 2;display:grid;place-items:center;width:33px;height:33px;border-radius:8px;background:#ffffff65}
+  .sheet .feeStatusDifference {font-size:14px}
+  .sheet .feeStatusDifference b {font-size:18px;font-variant-numeric:tabular-nums}
   .sheet .compareSummary {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
   .sheet .compareSummary b {color:#823622}
   .sheet .scenarios {display:grid;gap:10px;margin-block-start:12px}

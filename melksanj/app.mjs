@@ -708,13 +708,24 @@ function feeComparison(quoted, verified, reference = null) {
     below:t('پایین‌تر از نمونهٔ تهران ۱۳۹۹','Below the historical Tehran benchmark'),
     equal:t('برابر با نمونهٔ تهران ۱۳۹۹','Equal to the historical Tehran benchmark')
   };
-  const tone = official ? relation : relation === 'above' ? 'historical' : 'equal';
   const symbol = relation === 'above' ? 'warning' : relation === 'below' ? 'down' : 'equal';
   const title = titles[relation];
+  if (!official && difference !== 0n) {
+    const relative = difference > 0n ? t('بیشتر','more') : t('کمتر','less');
+    const delta = amount(difference > 0n ? difference : -difference);
+    return {
+      html:`<div class="feeStatus" data-benchmark="${relation}">
+        <span class="feeStatusIcon">${icon(symbol)}</span>
+        <strong>${title}</strong>
+        <p class="feeStatusDifference"><b dir="auto">${delta}</b> <span>${relative}</span></p>
+      </div>`,
+      line:withLabel(title,`${relative} · ${delta}`)
+    };
+  }
   const detail = difference === 0n ? t('اختلافی در مبلغ نیست.','The amounts match.') :
     (difference > 0n ? t('بیشتر', 'more') : t('کمتر', 'less')) + ' · ' + amount(difference < 0n ? -difference : difference);
   return {
-    html:`<div class="feeStatus feeStatus--${tone}">${icon(symbol)}<div><strong>${title}</strong><p>${detail}</p></div></div>`,
+    html:`<div class="feeStatus feeStatus--${relation}">${icon(symbol)}<div><strong>${title}</strong><p>${detail}</p></div></div>`,
     line:withLabel(title,detail)
   };
 }
