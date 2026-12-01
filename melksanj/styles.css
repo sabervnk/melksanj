@@ -232,6 +232,7 @@ dialog::backdrop{backdrop-filter:blur(6px);background:#0c192773}
 .inlineDetails{margin-top:14px;padding:11px 0 2px;border-top:1px solid var(--edge)}
 .inlineDetails summary{color:var(--accent);font-size:.88rem;font-weight:720;cursor:pointer}
 .inlineDetails form{margin-top:12px}
+.feeAdvancedBody{margin-block-start:12px}
 .fieldBox input[data-kind]{text-align:right}
 [dir=ltr] .fieldBox input[data-kind]{text-align:left}
 [id^="hint-"]:empty{display:none}

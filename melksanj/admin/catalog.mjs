@@ -2086,5 +2086,269 @@ export const catalog = [
     "section": "fee",
     "fa": "مبالغ قرارداد برای ارجاع نمایش داده می‌شوند. مبنای کمیسیون در این روش، ارزش معاملاتی ملک و ضریب استعلام‌شده است.",
     "en": "Contract amounts are shown for reference. This method uses the property transactional value and confirmed coefficient."
+  },
+  {
+    "key": "[\"بنگاه چطور مبلغ را گفته؟\",\"How did the agent quote the fee?\"]",
+    "section": "fee",
+    "fa": "بنگاه چطور مبلغ را گفته؟",
+    "en": "How did the agent quote the fee?"
+  },
+  {
+    "key": "[\"هنوز مبلغی نگفته\",\"No quote yet\"]",
+    "section": "fee",
+    "fa": "هنوز مبلغی نگفته",
+    "en": "No quote yet"
+  },
+  {
+    "key": "[\"یک‌سوم اجاره\",\"One third of the rent\"]",
+    "section": "fee",
+    "fa": "یک‌سوم اجاره",
+    "en": "One third of the rent"
+  },
+  {
+    "key": "[\"نصف اجاره (۵۰٪)\",\"Half the rent (50%)\"]",
+    "section": "fee",
+    "fa": "نصف اجاره (۵۰٪)",
+    "en": "Half the rent (50%)"
+  },
+  {
+    "key": "[\"درصد دلخواه\",\"Enter a percentage\"]",
+    "section": "fee",
+    "fa": "درصد دلخواه",
+    "en": "Enter a percentage"
+  },
+  {
+    "key": "[\"مبلغ مشخص به تومان\",\"Enter an amount in toman\"]",
+    "section": "fee",
+    "fa": "مبلغ مشخص به تومان",
+    "en": "Enter an amount in toman"
+  },
+  {
+    "key": "[\"این مبلغ یا درصد برای کیست؟\",\"Who is this quote for?\"]",
+    "section": "fee",
+    "fa": "این مبلغ یا درصد برای کیست؟",
+    "en": "Who is this quote for?"
+  },
+  {
+    "key": "[\"فقط سهم من\",\"My share only\"]",
+    "section": "fee",
+    "fa": "فقط سهم من",
+    "en": "My share only"
+  },
+  {
+    "key": "[\"مجموع هر دو طرف\",\"Both parties together\"]",
+    "section": "fee",
+    "fa": "مجموع هر دو طرف",
+    "en": "Both parties together"
+  },
+  {
+    "key": "[\"درصد یا کسر روی کدام اجاره حساب شود؟\",\"Which rent should the quote use?\"]",
+    "section": "fee",
+    "fa": "درصد یا کسر روی کدام اجاره حساب شود؟",
+    "en": "Which rent should the quote use?"
+  },
+  {
+    "key": "[\"اجارهٔ ماهانه؛ برای رهن کامل، اجارهٔ معادل\",\"Monthly rent; equivalent rent for deposit-only leases\"]",
+    "section": "fee",
+    "fa": "اجارهٔ ماهانه؛ برای رهن کامل، اجارهٔ معادل",
+    "en": "Monthly rent; equivalent rent for deposit-only leases"
+  },
+  {
+    "key": "[\"اجارهٔ معادل با تبدیل پول پیش\",\"Equivalent rent including the deposit\"]",
+    "section": "fee",
+    "fa": "اجارهٔ معادل با تبدیل پول پیش",
+    "en": "Equivalent rent including the deposit"
+  },
+  {
+    "key": "[\"اگر فقط رهن یا فقط اجاره دارید، کادر دیگر را خالی بگذارید.\",\"For a deposit-only or rent-only contract, leave the other box blank.\"]",
+    "section": "fee",
+    "fa": "اگر فقط رهن یا فقط اجاره دارید، کادر دیگر را خالی بگذارید.",
+    "en": "For a deposit-only or rent-only contract, leave the other box blank."
+  },
+  {
+    "key": "[\"بنگاه چقدر از شما خواسته؟\",\"What did the agent ask you to pay?\"]",
+    "section": "fee",
+    "fa": "بنگاه چقدر از شما خواسته؟",
+    "en": "What did the agent ask you to pay?"
+  },
+  {
+    "key": "[\"مبلغ پیشنهادی بنگاه، پیش از مالیات\",\"Agent’s quoted amount before tax\"]",
+    "section": "fee",
+    "fa": "مبلغ پیشنهادی بنگاه، پیش از مالیات",
+    "en": "Agent’s quoted amount before tax"
+  },
+  {
+    "key": "[\"درصدی که بنگاه گفته\",\"Agent’s quoted percentage\"]",
+    "section": "fee",
+    "fa": "درصدی که بنگاه گفته",
+    "en": "Agent’s quoted percentage"
+  },
+  {
+    "key": "[\"مبلغ تعرفهٔ رسمی قرارداد، اختیاری\",\"Official fee amount for this contract (optional)\"]",
+    "section": "fee",
+    "fa": "مبلغ تعرفهٔ رسمی قرارداد، اختیاری",
+    "en": "Official fee amount for this contract (optional)"
+  },
+  {
+    "key": "[\"اگر از سامانهٔ ثبت قرارداد یا اتحادیه مبلغ معتبر دارید، آن را برای همان طرف یا طرف‌ها و پیش از مالیات وارد کنید.\",\"If you have a verified amount from the registry or local union, enter it before tax for the same party or parties.\"]",
+    "section": "fee",
+    "fa": "اگر از سامانهٔ ثبت قرارداد یا اتحادیه مبلغ معتبر دارید، آن را برای همان طرف یا طرف‌ها و پیش از مالیات وارد کنید.",
+    "en": "If you have a verified amount from the registry or local union, enter it before tax for the same party or parties."
+  },
+  {
+    "key": "[\"تعرفهٔ رسمی را از کجا بپرسم؟\",\"Where can I confirm the official fee?\"]",
+    "section": "fee",
+    "fa": "تعرفهٔ رسمی را از کجا بپرسم؟",
+    "en": "Where can I confirm the official fee?"
+  },
+  {
+    "key": "[\"از بنگاه مبلغ ثبت‌شده برای همین قرارداد و صورتحساب بخواهید، یا از اتحادیهٔ محل بپرسید. تعرفهٔ رسمی با مبلغ اجاره به‌تنهایی مشخص نمی‌شود.\",\"Ask the agent for the registered amount and an invoice for this contract, or check with the local union. Rent alone does not determine the official fee.\"]",
+    "section": "fee",
+    "fa": "از بنگاه مبلغ ثبت‌شده برای همین قرارداد و صورتحساب بخواهید، یا از اتحادیهٔ محل بپرسید. تعرفهٔ رسمی با مبلغ اجاره به‌تنهایی مشخص نمی‌شود.",
+    "en": "Ask the agent for the registered amount and an invoice for this contract, or check with the local union. Rent alone does not determine the official fee."
+  },
+  {
+    "key": "[\"آیین‌نامهٔ تعرفهٔ املاک\",\"Real-estate fee regulation\"]",
+    "section": "fee",
+    "fa": "آیین‌نامهٔ تعرفهٔ املاک",
+    "en": "Real-estate fee regulation"
+  },
+  {
+    "key": "[\"پول پیش و اجاره را وارد کنید. اگر بنگاه مبلغ یا درصدی گفته، همان را برای بررسی اضافه کنید.\",\"Enter your deposit and rent. If the agent gave you an amount or a percentage, add it to check the quote.\"]",
+    "section": "fee",
+    "fa": "پول پیش و اجاره را وارد کنید. اگر بنگاه مبلغ یا درصدی گفته، همان را برای بررسی اضافه کنید.",
+    "en": "Enter your deposit and rent. If the agent gave you an amount or a percentage, add it to check the quote."
+  },
+  {
+    "key": "[\"محاسبه تخصصی کمیسیون\",\"Advanced fee calculation\"]",
+    "section": "fee",
+    "fa": "محاسبه تخصصی کمیسیون",
+    "en": "Advanced fee calculation"
+  },
+  {
+    "key": "[\"محاسبهٔ سادهٔ اجاره\",\"Simple rental calculation\"]",
+    "section": "fee",
+    "fa": "محاسبهٔ سادهٔ اجاره",
+    "en": "Simple rental calculation"
+  },
+  {
+    "key": "[\"برآورد دستی معامله\",\"Manual transaction estimate\"]",
+    "section": "fee",
+    "fa": "برآورد دستی معامله",
+    "en": "Manual transaction estimate"
+  },
+  {
+    "key": "[\"نمونهٔ تعرفهٔ تهران ۱۳۹۹، پیش از مالیات\",\"Historical Tehran benchmark (1399), before tax\"]",
+    "section": "fee",
+    "fa": "نمونهٔ تعرفهٔ تهران ۱۳۹۹، پیش از مالیات",
+    "en": "Historical Tehran benchmark (1399), before tax"
+  },
+  {
+    "key": "[\"اجارهٔ ماهانه با تبدیل پول پیش\",\"Equivalent monthly rent including deposit\"]",
+    "section": "fee",
+    "fa": "اجارهٔ ماهانه با تبدیل پول پیش",
+    "en": "Equivalent monthly rent including deposit"
+  },
+  {
+    "key": "[\"نمونهٔ تهران ۱۳۹۹ با نیم درصد پول پیش و یک‌چهارم اجارهٔ یک ماه برای هر طرف محاسبه شده است. برای مبلغ قانونی امروز، تعرفهٔ همین قرارداد را استعلام کنید.\",\"The 1399 Tehran example adds 0.5% of the deposit and one quarter of one month’s rent per party. Confirm the current official fee for this contract separately.\"]",
+    "section": "fee",
+    "fa": "نمونهٔ تهران ۱۳۹۹ با نیم درصد پول پیش و یک‌چهارم اجارهٔ یک ماه برای هر طرف محاسبه شده است. برای مبلغ قانونی امروز، تعرفهٔ همین قرارداد را استعلام کنید.",
+    "en": "The 1399 Tehran example adds 0.5% of the deposit and one quarter of one month’s rent per party. Confirm the current official fee for this contract separately."
+  },
+  {
+    "key": "[\"سهم هر نفر در نمونهٔ تهران ۱۳۹۹، پیش از مالیات\",\"Per-person benchmark, Tehran 1399, before tax\"]",
+    "section": "fee",
+    "fa": "سهم هر نفر در نمونهٔ تهران ۱۳۹۹، پیش از مالیات",
+    "en": "Per-person benchmark, Tehran 1399, before tax"
+  },
+  {
+    "key": "[\"پیشنهاد بنگاه برای دو طرف، پیش از مالیات\",\"Agent quote for both parties before tax\"]",
+    "section": "fee",
+    "fa": "پیشنهاد بنگاه برای دو طرف، پیش از مالیات",
+    "en": "Agent quote for both parties before tax"
+  },
+  {
+    "key": "[\"پیشنهاد بنگاه برای سهم شما، پیش از مالیات\",\"Agent quote for your share before tax\"]",
+    "section": "fee",
+    "fa": "پیشنهاد بنگاه برای سهم شما، پیش از مالیات",
+    "en": "Agent quote for your share before tax"
+  },
+  {
+    "key": "[\"مجموع نمونه برای دو طرف\",\"Benchmark total for both parties\"]",
+    "section": "fee",
+    "fa": "مجموع نمونه برای دو طرف",
+    "en": "Benchmark total for both parties"
+  },
+  {
+    "key": "[\"سهم هر نفر با تقسیم برابر\",\"Per person with an equal split\"]",
+    "section": "fee",
+    "fa": "سهم هر نفر با تقسیم برابر",
+    "en": "Per person with an equal split"
+  },
+  {
+    "key": "[\"پیشنهاد به درصدِ اجارهٔ یک ماه\",\"Quote as a percentage of one month’s rent\"]",
+    "section": "fee",
+    "fa": "پیشنهاد به درصدِ اجارهٔ یک ماه",
+    "en": "Quote as a percentage of one month’s rent"
+  },
+  {
+    "key": "[\"پیشنهاد به درصدِ اجارهٔ معادل\",\"Quote as a percentage of equivalent rent\"]",
+    "section": "fee",
+    "fa": "پیشنهاد به درصدِ اجارهٔ معادل",
+    "en": "Quote as a percentage of equivalent rent"
+  },
+  {
+    "key": "[\"مبلغ تعرفهٔ رسمی که وارد کردید\",\"Official fee amount you entered\"]",
+    "section": "fee",
+    "fa": "مبلغ تعرفهٔ رسمی که وارد کردید",
+    "en": "Official fee amount you entered"
+  },
+  {
+    "key": "[\"بالاتر از تعرفهٔ واردشده\",\"Above the entered official fee\"]",
+    "section": "fee",
+    "fa": "بالاتر از تعرفهٔ واردشده",
+    "en": "Above the entered official fee"
+  },
+  {
+    "key": "[\"پایین‌تر از تعرفهٔ واردشده\",\"Below the entered official fee\"]",
+    "section": "fee",
+    "fa": "پایین‌تر از تعرفهٔ واردشده",
+    "en": "Below the entered official fee"
+  },
+  {
+    "key": "[\"برابر با تعرفهٔ واردشده\",\"Equal to the entered official fee\"]",
+    "section": "fee",
+    "fa": "برابر با تعرفهٔ واردشده",
+    "en": "Equal to the entered official fee"
+  },
+  {
+    "key": "[\"بالاتر از نمونهٔ تهران ۱۳۹۹\",\"Above the historical Tehran benchmark\"]",
+    "section": "fee",
+    "fa": "بالاتر از نمونهٔ تهران ۱۳۹۹",
+    "en": "Above the historical Tehran benchmark"
+  },
+  {
+    "key": "[\"پایین‌تر از نمونهٔ تهران ۱۳۹۹\",\"Below the historical Tehran benchmark\"]",
+    "section": "fee",
+    "fa": "پایین‌تر از نمونهٔ تهران ۱۳۹۹",
+    "en": "Below the historical Tehran benchmark"
+  },
+  {
+    "key": "[\"برابر با نمونهٔ تهران ۱۳۹۹\",\"Equal to the historical Tehran benchmark\"]",
+    "section": "fee",
+    "fa": "برابر با نمونهٔ تهران ۱۳۹۹",
+    "en": "Equal to the historical Tehran benchmark"
+  },
+  {
+    "key": "[\"دیدن منبع نمونهٔ تهران ۱۳۹۹\",\"See the historical Tehran schedule\"]",
+    "section": "fee",
+    "fa": "دیدن منبع نمونهٔ تهران ۱۳۹۹",
+    "en": "See the historical Tehran schedule"
+  },
+  {
+    "key": "[\"پول پیش یا اجارهٔ ماهانه را وارد کنید تا برآورد را ببینید.\",\"Enter a deposit or monthly rent to see an estimate.\"]",
+    "section": "fee",
+    "fa": "پول پیش یا اجارهٔ ماهانه را وارد کنید تا برآورد را ببینید.",
+    "en": "Enter a deposit or monthly rent to see an estimate."
   }
 ];
