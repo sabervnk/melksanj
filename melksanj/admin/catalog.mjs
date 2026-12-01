@@ -2350,5 +2350,77 @@ export const catalog = [
     "section": "fee",
     "fa": "پول پیش یا اجارهٔ ماهانه را وارد کنید تا برآورد را ببینید.",
     "en": "Enter a deposit or monthly rent to see an estimate."
+  },
+  {
+    "key": "[\"درصد از ارزش معاملاتی\",\"Percentage of transactional value\"]",
+    "section": "fee",
+    "fa": "درصد از ارزش معاملاتی",
+    "en": "Percentage of transactional value"
+  },
+  {
+    "key": "[\"۰٫۲۵٪ ارزش معاملاتی ملک برای هر طرف\",\"0.25% of the property’s transactional value per party\"]",
+    "section": "fee",
+    "fa": "۰٫۲۵٪ ارزش معاملاتی ملک برای هر طرف",
+    "en": "0.25% of the property’s transactional value per party"
+  },
+  {
+    "key": "[\"ارزش معاملاتی را از مرجع مربوط وارد کنید.\",\"Enter the transactional value from the relevant authority.\"]",
+    "section": "fee",
+    "fa": "ارزش معاملاتی را از مرجع مربوط وارد کنید.",
+    "en": "Enter the transactional value from the relevant authority."
+  },
+  {
+    "key": "[\"برای مبلغ رسمی از بنگاه صورتحساب و مبلغ ثبت‌شدهٔ همین معامله را بخواهید یا از اتحادیهٔ محل بپرسید. قیمت خرید و فروش به‌تنهایی تعرفهٔ رسمی را مشخص نمی‌کند.\",\"Ask the agent for an invoice and the registered fee for this sale, or check with the local union. The sale price alone does not determine the official fee.\"]",
+    "section": "fee",
+    "fa": "برای مبلغ رسمی از بنگاه صورتحساب و مبلغ ثبت‌شدهٔ همین معامله را بخواهید یا از اتحادیهٔ محل بپرسید. قیمت خرید و فروش به‌تنهایی تعرفهٔ رسمی را مشخص نمی‌کند.",
+    "en": "Ask the agent for an invoice and the registered fee for this sale, or check with the local union. The sale price alone does not determine the official fee."
+  },
+  {
+    "key": "[\"قیمت توافقی ملک و درصد یا مبلغی را که بنگاه گفته وارد کنید.\",\"Enter the agreed sale price and the percentage or amount the agent quoted.\"]",
+    "section": "fee",
+    "fa": "قیمت توافقی ملک و درصد یا مبلغی را که بنگاه گفته وارد کنید.",
+    "en": "Enter the agreed sale price and the percentage or amount the agent quoted."
+  },
+  {
+    "key": "[\"محاسبهٔ ساده\",\"Simple calculation\"]",
+    "section": "fee",
+    "fa": "محاسبهٔ ساده",
+    "en": "Simple calculation"
+  },
+  {
+    "key": "[\"اختلافی در مبلغ نیست.\",\"The amounts match.\"]",
+    "section": "fee",
+    "fa": "اختلافی در مبلغ نیست.",
+    "en": "The amounts match."
+  },
+  {
+    "key": "[\"بیشتر\",\"more\"]",
+    "section": "fee",
+    "fa": "بیشتر",
+    "en": "more"
+  },
+  {
+    "key": "[\"کمتر\",\"less\"]",
+    "section": "fee",
+    "fa": "کمتر",
+    "en": "less"
+  },
+  {
+    "key": "[\"پیشنهاد به درصدِ قیمت معامله\",\"Quote as a percentage of the sale price\"]",
+    "section": "fee",
+    "fa": "پیشنهاد به درصدِ قیمت معامله",
+    "en": "Quote as a percentage of the sale price"
+  },
+  {
+    "key": "[\"برای مقایسه با تعرفهٔ رسمی، مبلغ ثبت‌شدهٔ همین معامله را از بنگاه یا اتحادیه بگیرید و وارد کنید.\",\"To compare against the official fee, enter the registered fee for this sale from the agent or local union.\"]",
+    "section": "fee",
+    "fa": "برای مقایسه با تعرفهٔ رسمی، مبلغ ثبت‌شدهٔ همین معامله را از بنگاه یا اتحادیه بگیرید و وارد کنید.",
+    "en": "To compare against the official fee, enter the registered fee for this sale from the agent or local union."
+  },
+  {
+    "key": "[\"قیمت ملک و درصد یا مبلغ پیشنهادی را وارد کنید.\",\"Enter the sale price and the quoted percentage or amount.\"]",
+    "section": "fee",
+    "fa": "قیمت ملک و درصد یا مبلغ پیشنهادی را وارد کنید.",
+    "en": "Enter the sale price and the quoted percentage or amount."
   }
 ];

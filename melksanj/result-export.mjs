@@ -26,6 +26,14 @@ const sheetStyles = `
   .sheet .row {display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);
     align-items:baseline;gap:12px;padding-block:8px;border-block-end:1px solid #e5dfda;overflow-wrap:anywhere}
   .sheet .row b {text-align:end;white-space:pre-wrap}
+  .sheet .feeStatus {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;
+    margin-block:10px;padding:10px 12px;border-radius:10px;border:1px solid #c6cfd6;
+    border-inline-start:4px solid currentColor;background:#eef2f5;color:#314653;overflow-wrap:anywhere}
+  .sheet .feeStatus .icon {width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6}
+  .sheet .feeStatus strong {display:block}
+  .sheet .feeStatus--above {background:#fff0ef;color:#9c2428;border-color:#e8a5a3;border-inline-start-color:currentColor}
+  .sheet .feeStatus--below {background:#e8f6ee;color:#175d44;border-color:#8bc2a9;border-inline-start-color:currentColor}
+  .sheet .feeStatus--historical {background:#fff3dc;color:#75400b;border-color:#e3bb87;border-inline-start-color:currentColor}
   .sheet .compareSummary {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
   .sheet .compareSummary b {color:#823622}
   .sheet .scenarios {display:grid;gap:10px;margin-block-start:12px}
@@ -84,7 +92,7 @@ async function rasterize(card) {
   try {
     const top = sheet.getBoundingClientRect().top;
     height = Math.ceil(sheet.getBoundingClientRect().height);
-    breaks = [...sheet.querySelectorAll('.resultTitle,.resultMain,.figures,.row,.warning,.note,.exportSources p,.exportBrand')]
+    breaks = [...sheet.querySelectorAll('.resultTitle,.resultMain,.figures,.feeStatus,.row,.warning,.note,.exportSources p,.exportBrand')]
       .map(node => Math.ceil(node.getBoundingClientRect().bottom - top));
     const container = document.createElement('div');
     container.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
