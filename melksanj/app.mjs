@@ -972,8 +972,10 @@ async function exportResult(format) {
   const snapshot = card.cloneNode(true);
   snapshot.dir = document.documentElement.dir;
   snapshot.lang = document.documentElement.lang;
-  snapshot.querySelector('.resultActions')?.remove();
-  snapshot.querySelector('[data-action=use-valuation],[data-action=lease-fee]')?.remove();
+  snapshot.querySelectorAll('.stageBar,.resultActions,[data-action=use-valuation],[data-action=lease-fee]').forEach(node => node.remove());
+  const [sectionTitle, sectionIcon] = tabs()[state.tab];
+  snapshot.querySelector('.resultTitle')?.insertAdjacentHTML('afterbegin',
+    `<div class="exportIdentity"><b>${icon('house')}${t('ملک‌سنج', 'Melksanj')}</b><span>${icon(sectionIcon)}${sectionTitle}</span></div>`);
   const brand = document.createElement('footer');
   brand.className = 'exportBrand';
   const credit = document.createElement('strong');
@@ -992,8 +994,15 @@ async function exportResult(format) {
   if (sources.length) {
     const references = document.createElement('div');
     references.className = 'exportSources';
+    const heading = document.createElement('h3');
+    heading.textContent = raw('منابع', 'Sources');
+    references.append(heading);
+    snapshot.querySelectorAll('.note a,.warning a').forEach(link => {
+      if (sources.includes(link.getAttribute('href'))) link.remove();
+    });
     for (const url of sources) {
       const line = document.createElement('p');
+      line.dir = 'ltr';
       line.textContent = url;
       references.append(line);
     }

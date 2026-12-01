@@ -3,42 +3,51 @@ const svgNamespace = 'http://www.w3.org/2000/svg';
 const sheetWidth = 680;
 const sheetStyles = `
   * {box-sizing:border-box}
-  .sheet {width:${sheetWidth}px;padding:32px;background:#f8f6f4;color:#192936;
-    font:400 16px/1.65 "Melksanj Report",sans-serif;text-align:start}
+  .sheet {width:${sheetWidth}px;padding:23px 30px 22px;border-block-start:4px solid #a75b45;
+    background:#f9f8f6;color:#26313a;font:400 15px/1.55 "Melksanj Report",sans-serif;text-align:start}
   .sheet :is(h2,h3,h4,p) {margin:0}
-  .sheet .stageBar {display:none}
-  .sheet .resultTitle {padding-block-end:15px;margin-block-end:17px;border-block-end:1px solid #ded7d2}
-  .sheet h2 {font-size:28px;line-height:1.4;color:#823622}
-  .sheet h3 {font-size:18px}
+  .sheet .resultTitle {margin-block-end:14px}
+  .sheet .exportIdentity {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+    gap:6px 18px;padding-block-end:10px;margin-block-end:12px;border-block-end:1px solid #e4ded8}
+  .sheet .exportIdentity :is(b,span) {display:inline-flex;align-items:center;gap:7px;overflow-wrap:anywhere}
+  .sheet .exportIdentity b {font-size:16px;color:#743b2e}
+  .sheet .exportIdentity span {font-size:13px;color:#495a64}
+  .sheet .exportIdentity .icon {width:16px;height:16px;flex:none;stroke:currentColor;fill:none;
+    stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .sheet h2 {font-size:23px;font-weight:750;line-height:1.4;color:#202d36}
+  .sheet h3 {font-size:16px}
   .sheet h4 {font-size:15px;color:#823622}
   .sheet .resultMain,.sheet .figure,.sheet .scenario,.sheet .warning,.sheet .note {
-    padding:14px 16px;border:1px solid #e1d9d3;border-radius:12px;background:#fff
+    padding:12px 14px;border:1px solid #e5ded8;border-radius:12px;background:#fff
   }
-  .sheet .resultMain {background:#f6e9e2;padding:17px 19px;margin-block-end:12px}
-  .sheet .resultMain span,.sheet .amountLabel {display:block;margin-block-end:4px;color:#435561;font-size:15px}
-  .sheet .resultMain strong {font-size:34px;color:#823622}
-  .sheet .figure strong {font-size:23px}
+  .sheet .resultMain {background:#fff;padding:14px 17px;margin-block-end:9px}
+  .sheet .resultMain span,.sheet .amountLabel {display:block;margin-block-end:3px;color:#435561;font-size:14px}
+  .sheet .resultMain strong {font-size:31px;font-weight:780;color:#743b2e}
+  .sheet .figure strong {font-size:22px}
   .sheet :is(.resultMain,.figure) strong,.sheet .compareSummary b {
-    line-height:1.3;font-variant-numeric:tabular-nums;overflow-wrap:anywhere
+    line-height:1.25;overflow-wrap:anywhere
   }
-  .sheet :is(.resultMain,.figure) small {margin-inline-start:6px;color:#435561;font-size:13px}
+  .sheet :is(.resultMain,.figure) small {margin-inline-start:5px;color:#435561;font-size:12px}
   .sheet .figures {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-block-end:12px}
-  .sheet .row {display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);
-    align-items:baseline;gap:12px;padding-block:8px;border-block-end:1px solid #e5dfda;overflow-wrap:anywhere}
-  .sheet .row b {text-align:end;white-space:pre-wrap}
-  .sheet .feeStatus {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;
-    margin-block:10px;padding:10px 12px;border-radius:10px;border:1px solid #c6cfd6;
-    border-inline-start:4px solid currentColor;background:#eef2f5;color:#314653;overflow-wrap:anywhere}
+  .sheet .row {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,39%);
+    align-items:baseline;gap:12px;padding:7px 3px;border-block-end:1px solid #e5dfda;overflow-wrap:anywhere;
+    font-size:14px;color:#465561}
+  .sheet .row span {text-align:start}
+  .sheet .row b {text-align:right;white-space:pre-wrap;color:#25323a;font-weight:730}
+  .sheet[dir=rtl] .row b {text-align:left}
+  .sheet .feeStatus {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;
+    margin-block:9px;padding:9px 12px;border-radius:10px;border:1px solid #c6cfd6;
+    border-inline-start:3px solid currentColor;background:#eef2f5;color:#314653;overflow-wrap:anywhere}
   .sheet .feeStatus .icon {width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6}
   .sheet .feeStatus strong {display:block}
   .sheet .feeStatus--above {background:#fff0ef;color:#9c2428;border-color:#e8a5a3;border-inline-start-color:currentColor}
   .sheet .feeStatus--below {background:#e8f6ee;color:#175d44;border-color:#8bc2a9;border-inline-start-color:currentColor}
-  .sheet .feeStatus[data-benchmark] {gap:3px 10px}
+  .sheet .feeStatus[data-benchmark] {gap:2px 9px}
   .sheet .feeStatus[data-benchmark=above] {background:#ffe6cb;color:#71390d;border-color:#e1a97a;border-inline-start-color:currentColor}
   .sheet .feeStatus[data-benchmark=below] {background:#d7f1e9;color:#12534e;border-color:#81bbaa;border-inline-start-color:currentColor}
-  .sheet .feeStatusIcon {grid-row:span 2;display:grid;place-items:center;width:33px;height:33px;border-radius:8px;background:#ffffff65}
-  .sheet .feeStatusDifference {font-size:14px}
-  .sheet .feeStatusDifference b {font-size:18px;font-variant-numeric:tabular-nums}
+  .sheet .feeStatusIcon {grid-row:span 2;display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#ffffff65}
+  .sheet .feeStatusDifference {font-size:12px}
+  .sheet .feeStatusDifference b {font-size:16px}
   .sheet .compareSummary {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
   .sheet .compareSummary b {color:#823622}
   .sheet .scenarios {display:grid;gap:10px;margin-block-start:12px}
@@ -49,13 +58,15 @@ const sheetStyles = `
   .sheet .warning strong {display:block}
   .sheet .warning .icon {width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6}
   .sheet .warning a {color:inherit}
-  .sheet .note {margin-block-start:12px;color:#435561;font-size:14px}
-  .sheet .exportSources {margin-block-start:12px;font-size:12px;overflow-wrap:anywhere;color:#435561}
-  .sheet .exportSources p {direction:ltr;text-align:left}
+  .sheet .note {margin-block-start:10px;color:#435561;font-size:13px}
+  .sheet .exportSources {margin-block-start:10px;padding:8px 11px;border-radius:8px;
+    background:#f0ede9;color:#4d5e68;overflow-wrap:anywhere}
+  .sheet .exportSources h3 {font-size:12px;color:#374650}
+  .sheet .exportSources p {font-size:10.5px;text-align:start}
   .sheet .exportBrand {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;
-    gap:4px 16px;margin-block-start:18px;padding-block-start:12px;border-block-start:1px solid #ded7d2;
-    color:#435561;font-size:13px;overflow-wrap:anywhere}
-  .sheet .exportBrand strong {color:#823622}
+    gap:3px 14px;margin-block-start:12px;padding-block-start:9px;border-block-start:1px solid #e4ded8;
+    color:#4d5e68;font-size:11px;overflow-wrap:anywhere}
+  .sheet .exportBrand strong {color:#4d5e68;font-weight:650}
 `;
 
 function asDataUrl(blob) {
@@ -97,7 +108,7 @@ async function rasterize(card) {
   try {
     const top = sheet.getBoundingClientRect().top;
     height = Math.ceil(sheet.getBoundingClientRect().height);
-    breaks = [...sheet.querySelectorAll('.resultTitle,.resultMain,.figures,.feeStatus,.row,.warning,.note,.exportSources p,.exportBrand')]
+    breaks = [...sheet.querySelectorAll('.resultTitle,.resultMain,.figures,.feeStatus,.row,.warning,.note,.exportSources,.exportBrand')]
       .map(node => Math.ceil(node.getBoundingClientRect().bottom - top));
     const container = document.createElement('div');
     container.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
@@ -158,7 +169,7 @@ async function pdfPages({canvas, breaks}) {
     slice.width = canvas.width;
     slice.height = to - from;
     const ctx = slice.getContext('2d');
-    ctx.fillStyle = '#f8f6f4';
+    ctx.fillStyle = '#f9f8f6';
     ctx.fillRect(0, 0, slice.width, slice.height);
     ctx.drawImage(canvas, 0, from, slice.width, slice.height, 0, 0, slice.width, slice.height);
     const image = new Uint8Array(await (await canvasBlob(slice, 'image/jpeg', 0.96)).arrayBuffer());
