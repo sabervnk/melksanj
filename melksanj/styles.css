@@ -1,9 +1,8 @@
-@font-face{font-family:YekanBakh;src:url('./font%20yekan/Yekan_Bakh_Fanum_Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:YekanBakh;src:url('./font%20yekan/Yekan_Bakh_Fanum_Medium.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap}
-@font-face{font-family:YekanBakh;src:url('./font%20yekan/Yekan_Bakh_Fanum_Semi_Bold.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
-@font-face{font-family:YekanBakh;src:url('./font%20yekan/Yekan_Bakh_Fanum_Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
-@font-face{font-family:YekanBakh;src:url('./font%20yekan/Yekan_Bakh_Fanum_Extra_Bold.woff2') format('woff2');font-weight:800;font-style:normal;font-display:swap}
-@font-face{font-family:YekanBakh;src:url('./font%20yekan/Yekan_Bakh_Fanum_Heavy.woff2') format('woff2');font-weight:900;font-style:normal;font-display:swap}
+@font-face{font-family:YekanBakh;src:url('./fonts/YekanBakh-Regular.woff2') format('woff2');font-weight:400 500;font-style:normal;font-display:swap}
+@font-face{font-family:YekanBakh;src:url('./fonts/YekanBakh-SemiBold.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:YekanBakh;src:url('./fonts/YekanBakh-Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:YekanBakh;src:url('./fonts/YekanBakh-ExtraBold.woff2') format('woff2');font-weight:800;font-style:normal;font-display:swap}
+@font-face{font-family:YekanBakh;src:url('./fonts/YekanBakh-Black.woff2') format('woff2');font-weight:900;font-style:normal;font-display:swap}
 @font-face{font-family:Vazirmatn;src:url(vazirmatn.woff2) format('woff2');font-weight:100 900;font-display:swap}
 :root{color-scheme:light;--bg:#f2f4f5;--ink:#172735;--sub:#3c4b58;--muted:#52616d;--paper:#ffffffd9;--solid:#f4f6f8;--edge:#d9e0e6;--white:#fff;--accent:#9f361e;--mint:#fceae4;--mintText:#862e1b;--error:#972b20;--danger:#fff0ec;--focus:#a84028;--r:26px;--warmEdge:#ecab98;--warningBg:#fff4dd;--warningText:#603704;--warningEdge:#efcf91}
 :root[data-theme=dark]{color-scheme:dark;--bg:#131d27;--ink:#f3f5f9;--sub:#c3cdd8;--muted:#aebccc;--paper:#202e3bea;--solid:#192531;--edge:#404f60;--white:#34475a;--accent:#ffc2ac;--mint:#50342e;--mintText:#ffd4c6;--error:#ffb9ac;--danger:#472723;--focus:#ffab93;--warmEdge:#986550;--warningBg:#44321d;--warningText:#ffe0a8;--warningEdge:#8e6c3a}
