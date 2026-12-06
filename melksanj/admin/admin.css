@@ -69,3 +69,10 @@ legend{padding-inline:6px;font-weight:800}
 .color .color-controls{flex:none;flex-wrap:wrap;justify-content:flex-end}
 .color-code{color:var(--muted);font-family:ui-monospace,monospace;font-size:.74rem}
 @media(max-width:420px){.color{align-items:flex-start;flex-wrap:wrap}.color label{flex-basis:100%}}
+
+.field-warning{
+ display:block;margin-block:6px 10px;padding:8px 11px;border-radius:9px;border:1px solid #bc5b6d;
+ background:#fff1f3;color:#852b3c;font-size:.84rem;font-weight:600;text-align:start;overflow-wrap:anywhere;
+}
+.field-warning::before{content:"!";display:inline-grid;place-items:center;inline-size:1.2em;block-size:1.2em;margin-inline-end:.55em;border:1px solid currentColor;border-radius:50%;line-height:1}
+input[aria-invalid=true]{outline:1px solid #bc5b6d;outline-offset:-1px}

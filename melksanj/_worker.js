@@ -1,6 +1,7 @@
 import { safeSiteLink, siteLinks } from './site-links.mjs';
 import { fonts, isColor, themeFields } from './content.mjs';
 import { catalog } from './admin/catalog.mjs';
+import { validationRows } from './admin/validation-copy.mjs';
 
 const knownText = new Set(catalog.map(item => item.key));
 const sessionAge = 8 * 60 * 60;
@@ -112,8 +113,21 @@ async function login(request, env, body) {
   await run(db, 'DELETE FROM cms_attempts WHERE ip = ? OR expires <= ?', ip, time);
   return issueSession(db, record?.salt ?? '');
 }
+const portfolioOrigins = new Set(['https://sabervanaki.ir','https://www.sabervanaki.ir']);
+const publicValidationKeys = validationRows.map(row=>row.key);
+async function publicValidation(request, db) {
+  const origin = request.headers.get('Origin');
+  const headers = { Vary: 'Origin', ...(portfolioOrigins.has(origin) && {'Access-Control-Allow-Origin': origin}) };
+  const copy = db ? (await settings(db)).content.text ?? {} : {};
+  const publicCopy = Object.fromEntries(publicValidationKeys
+    .filter(key=>Object.hasOwn(copy,key)&&(!origin||origin===new URL(request.url).origin||key.startsWith('validation.portfolio.')))
+    .map(key=>[key,copy[key]]));
+  return json(publicCopy,200,headers);
+}
+
 async function api(request, env, path, origin) {
   const db = env.CMS_DB;
+  if (path === '/api/validation-copy' && request.method === 'GET') return publicValidation(request, db);
   if (path === '/api/site-content' && request.method === 'GET') {
     if (!db) return json({});
     return json((await settings(db)).content);
