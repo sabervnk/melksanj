@@ -68,11 +68,38 @@ function clearFieldError(input) {
   input.removeAttribute('aria-invalid');
   formErrors.delete(input);
 }
+function attachWarning(field, warning) {
+ warning.dataset.fieldPopover = '';
+ const topLayer = typeof warning.showPopover === 'function';
+ if (topLayer) warning.setAttribute('popover','manual');
+ document.body.appendChild(warning);
+ if (topLayer) warning.showPopover();
+ function position() {
+  if (!warning.isConnected || !field.isConnected) {
+   window.removeEventListener('scroll',position,true);
+   window.removeEventListener('resize',position);
+   return;
+  }
+  const rect = field.getBoundingClientRect();
+  const {width,height} = warning.getBoundingClientRect();
+  const center = rect.left + rect.width/2;
+  const left = Math.max(10,Math.min(center-width/2,document.documentElement.clientWidth-width-10));
+  const above = rect.bottom+height+12>window.innerHeight && rect.top>height+12;
+  warning.style.left = left+'px';
+  warning.style.top = (above?rect.top-height-9:rect.bottom+9)+'px';
+  warning.style.visibility = rect.bottom<=0||rect.top>=window.innerHeight?'hidden':'';
+  warning.dataset.side = above?'above':'below';
+  warning.style.setProperty('--field-arrow',Math.max(12,Math.min(width-12,center-left))+'px');
+ }
+ window.addEventListener('scroll',position,true);
+ window.addEventListener('resize',position);
+ return position;
+}
 function showFieldError(input) {
   let message = formErrors.get(input);
   if (!message) {
     message = element('span','',{class:'field-warning',role:'alert',id:'field-warning-'+crypto.randomUUID()});
-    input.after(message);
+  message.positionWarning = attachWarning(input, message);
     input.setAttribute('aria-invalid','true');
     input.setAttribute('aria-describedby',message.id);
     formErrors.set(input,message);
@@ -80,19 +107,22 @@ function showFieldError(input) {
   const validity = input.validity;
   const reason = validity.valueMissing?'required':validity.tooShort?'short':validity.customError?'link':'invalid';
   message.textContent = validationText(reason);
+ message.positionWarning();
 }
 document.addEventListener('invalid',event=>{
   const input = event.target;
   if (!(input instanceof HTMLInputElement)) return;
   event.preventDefault();
-  showFieldError(input);
   firstInvalid ??= input;
   if (!focusFrame) focusFrame = requestAnimationFrame(()=>{
     focusFrame = undefined;
-    firstInvalid?.focus();
+    if(firstInvalid){firstInvalid.focus();showFieldError(firstInvalid);}
     firstInvalid = undefined;
   });
 },true);
+document.addEventListener('focusin',event=>{
+ for(const input of formErrors.keys())if(input!==event.target)clearFieldError(input);
+});
 document.addEventListener('input',event=>{
   const input = event.target;
   if (!formErrors.has(input)) return;
