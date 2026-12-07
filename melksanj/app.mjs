@@ -60,7 +60,7 @@ if (!state.fee.tariffs.lease && state.fee.tariffs.full) state.fee.tariffs.lease 
 delete state.fee.tariffs.full;
 if (!['sale', 'lease'].includes(state.fee.type)) state.fee.type = initial.fee.type;
 if (!Array.isArray(state.compare.offers) || state.compare.offers.length < 2 || state.compare.offers.length > 3 || state.compare.offers.some(item => !item || typeof item !== 'object')) state.compare.offers = structuredClone(initial.compare.offers);
-if (!Object.hasOwn(initial, state.tab) || !['convert', 'renewal', 'fee', 'compare', 'valuation'].includes(state.tab)) state.tab = 'convert';
+if (!['convert', 'renewal', 'fee', 'compare', 'valuation'].includes(state.tab)) state.tab = initial.tab;
 let storageAvailable = true;
 function persist() {
   if (previewMode) return;
@@ -498,10 +498,12 @@ function renderCompare() {
     </div>${warningsPanel()}<div id="result" aria-live="polite"></div>${resultActions()}</article>`;
 }
 const views = { valuation:renderValuation, convert: renderConvert, renewal: renderRenewal, fee: renderFee, compare: renderCompare };
+let lastResultHtml;
 function render(keepRate = false) {
   const keepAdvanced = $('feeAdvanced')?.open;
   $('workspace').classList.toggle('compareWorkspace', state.tab === 'compare');
   $('workspace').innerHTML = views[state.tab]();
+  lastResultHtml = undefined;
   if (keepRate && $('rateDetails')) $('rateDetails').open = true;
   if (keepAdvanced && $('feeAdvanced')) $('feeAdvanced').open = true;
   $('nav').querySelectorAll('[data-tab]').forEach(button => button.setAttribute('aria-pressed', button.dataset.tab === state.tab));
@@ -624,9 +626,12 @@ function changeFeeType(type) {
   const previous = s.tariffs[type];
   Object.assign(s,{type,factor:previous?.factor ?? '',cap:previous?.cap ?? ''});
 }
-function useConversionInFee() {
+function useConversionInFee(explicit = false) {
   const s = state.fee;
   if (!s.incoming) return;
+  const canPrefill = s.type === 'lease' && s.mode === 'simple' &&
+    (s.imported || (blank(s.deposit) && blank(s.rent)));
+  if (!explicit && !canPrefill) return;
   changeFeeType('lease');
   Object.assign(s, s.incoming, {incoming:null,imported:true});
 }
@@ -1047,7 +1052,10 @@ function calculate() {
   const compareEmpty = t('حداقل دو پیشنهاد را وارد کنید تا قابل مقایسه باشند.', 'Enter at least two offers to compare them.');
   const corrected = t('پس از اصلاح ورودی، نتیجه دوباره محاسبه می‌شود.', 'The result will update when the input is corrected.');
   const html = report?.html ?? `<div class="empty">${issue ? corrected : state.tab === 'compare' ? compareEmpty : empty}</div>`;
-  if ($('result').innerHTML !== html) $('result').innerHTML = html;
+  if (lastResultHtml !== html) {
+    $('result').innerHTML = html;
+    lastResultHtml = html;
+  }
   $('workspace').querySelectorAll('[data-action=copy],[data-action=save],[data-action^=export-]').forEach(button =>
     button.disabled = !report || (exporting && button.dataset.action.startsWith('export-')));
 }
@@ -1074,7 +1082,11 @@ function inputsChanged(input) {
     working[fieldName] = raw;
     if (state.tab === 'convert' && fieldName === 'full') {
       working.anchor = 'share';
-      if (blank(raw)) Object.assign(working,{deposit:'',rent:''});
+      if (blank(raw)) {
+        Object.assign(working,{deposit:'',rent:''});
+        setInput('deposit',null);
+        setInput('rent',null);
+      }
     } else if (state.tab === 'convert' && ['deposit','rent'].includes(fieldName)) {
       working.anchor = fieldName;
     }
@@ -1240,10 +1252,10 @@ document.addEventListener('click', event => {
     }
     case 'reset': {
       const active = state.tab;
-      const {type, mode, localRates} = state.fee;
+      const {type, mode} = state.fee;
       state[active] = structuredClone(initial[active]);
       if (active === 'convert') state.fee.incoming = null;
-      if (active === 'fee') Object.assign(state.fee,{type,mode,localRates});
+      if (active === 'fee') Object.assign(state.fee,{type,mode});
       persist();
       render();
       $('workspace').querySelector('[data-action=reset]').focus({ preventScroll:true });
@@ -1264,7 +1276,7 @@ document.addEventListener('click', event => {
     case 'lease-fee': {
       if (state.tab !== 'convert' || !report?.primary) break;
       rememberConversion();
-      useConversionInFee();
+      useConversionInFee(true);
       state.fee.mode = 'simple';
       state.tab = 'fee';
       persist();
