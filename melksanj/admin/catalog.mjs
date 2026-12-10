@@ -1,4 +1,7 @@
+import { validationRows } from './validation-copy.mjs';
+
 export const catalog = [
+  ...validationRows,
   {
     "key": "[\"بازگشت به بالای صفحه\",\"Back to top\"]",
     "section": "shared",

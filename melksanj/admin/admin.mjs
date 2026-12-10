@@ -1,3 +1,4 @@
+import { adminValidation } from './validation-copy.mjs';
 import { safeSiteLink, siteLinks } from '../site-links.mjs';
 import { themeGroups, isColor, fonts } from '../content.mjs';
 
@@ -16,6 +17,7 @@ const labels = {
   links:['لینک‌های سایت','Site links'],
   linkHelp:['آدرس کامل، ایمیل با mailto: یا مسیر داخلی وارد کنید. فیلد خالی، آدرس پیش‌فرض را برمی‌گرداند.','Enter a full URL, a mailto: address, or an internal path. Clear the field to restore the default.'],
   badLink:['آدرس معتبر نیست.','Enter a valid link.'],
+  validation:['هشدارهای فرم ملک‌سنج','Melksanj form warnings'], portfolioValidation:['هشدارهای فرم نمونه‌کار','Portfolio form warnings'],
   security:['رمز ورود','Password'], dark:['تیره','Dark'], light:['روشن','Light'],
   search:['جستجو در نوشته‌ها','Search site copy'], noMatches:['نوشته‌ای پیدا نشد.','No matching text.'],
   current:['رمز فعلی','Current password'], next:['رمز جدید (حداقل ۱۴ کاراکتر)','New password (at least 14 characters)'],
@@ -34,7 +36,7 @@ const labels = {
   layout:['قلم و اندازهٔ صفحه','Typography and layout'], palette:['رنگ‌های سایت','Site colors'],
   paletteHelp:['رنگ‌های روشن و تیره جداگانه ذخیره می‌شوند. تغییرات در پیش‌نمایش دیده می‌شوند و با «انتشار تغییرات» روی سایت اعمال می‌شوند.','Light and dark colors are saved separately. Changes appear in the preview and go live when you choose Publish changes.']
 };
-const sections = ['appearance','header','convert','valuation','renewal','fee','compare','shared','history','guide','footer','links','security'];
+const sections = ['appearance','header','convert','valuation','renewal','fee','compare','shared','history','guide','footer','links','validation','portfolioValidation','security'];
 const liveTabs = new Set(['convert','renewal','fee','compare','valuation']);
 const defaults = () => ({ text: {}, links: {}, theme: { light: {}, dark: {} }, appearance: {} });
 let lang = new URL(location.href).searchParams.get('lang') === 'en' ? 'en' : 'fa';
@@ -50,6 +52,89 @@ let dirty = false;
 const invalidLinks = new Map();
 let statusTimer;
 const t = key => labels[key]?.[lang === 'en' ? 1 : 0] ?? labels.failure[lang === 'en' ? 1 : 0];
+
+let publishedValidation = {};
+const formErrors = new Map();
+let firstInvalid, focusFrame;
+function validationText(reason) {
+  const key = 'validation.admin.'+reason;
+  return (draft.text[key] ?? publishedValidation[key])?.[lang]?.trim() || adminValidation[reason][lang==='en'?1:0];
+}
+function clearFieldError(input) {
+  const error = formErrors.get(input);
+  if (!error) return;
+  error.remove();
+  input.removeAttribute('aria-describedby');
+  input.removeAttribute('aria-invalid');
+  formErrors.delete(input);
+}
+function attachWarning(field, warning) {
+ warning.dataset.fieldPopover = '';
+ const topLayer = typeof warning.showPopover === 'function';
+ if (topLayer) warning.setAttribute('popover','manual');
+ document.body.appendChild(warning);
+ if (topLayer) warning.showPopover();
+ function position() {
+  if (!warning.isConnected || !field.isConnected) {
+   window.removeEventListener('scroll',position,true);
+   window.removeEventListener('resize',position);
+   return;
+  }
+  const rect = field.getBoundingClientRect();
+  const {width,height} = warning.getBoundingClientRect();
+  const center = rect.left + rect.width/2;
+  const left = Math.max(10,Math.min(center-width/2,document.documentElement.clientWidth-width-10));
+  const above = rect.bottom+height+12>window.innerHeight && rect.top>height+12;
+  warning.style.left = left+'px';
+  warning.style.top = (above?rect.top-height-9:rect.bottom+9)+'px';
+  warning.style.visibility = rect.bottom<=0||rect.top>=window.innerHeight?'hidden':'';
+  warning.dataset.side = above?'above':'below';
+  warning.style.setProperty('--field-arrow',Math.max(12,Math.min(width-12,center-left))+'px');
+ }
+ window.addEventListener('scroll',position,true);
+ window.addEventListener('resize',position);
+ return position;
+}
+function showFieldError(input) {
+  let message = formErrors.get(input);
+  if (!message) {
+    message = element('span','',{class:'field-warning',role:'alert',id:'field-warning-'+crypto.randomUUID()});
+  message.positionWarning = attachWarning(input, message);
+    input.setAttribute('aria-invalid','true');
+    input.setAttribute('aria-describedby',message.id);
+    formErrors.set(input,message);
+  }
+  const validity = input.validity;
+  const reason = validity.valueMissing?'required':validity.tooShort?'short':validity.customError?'link':'invalid';
+  message.textContent = validationText(reason);
+ message.positionWarning();
+}
+document.addEventListener('invalid',event=>{
+  const input = event.target;
+  if (!(input instanceof HTMLInputElement)) return;
+  event.preventDefault();
+  firstInvalid ??= input;
+  if (!focusFrame) focusFrame = requestAnimationFrame(()=>{
+    focusFrame = undefined;
+    if(firstInvalid){firstInvalid.focus();showFieldError(firstInvalid);}
+    firstInvalid = undefined;
+  });
+},true);
+document.addEventListener('focusin',event=>{
+ for(const input of formErrors.keys())if(input!==event.target)clearFieldError(input);
+});
+document.addEventListener('input',event=>{
+  const input = event.target;
+  if (!formErrors.has(input)) return;
+  if (input.validity.valid) clearFieldError(input);
+  else showFieldError(input);
+});
+document.addEventListener('reset',event=>{
+  for (const input of formErrors.keys()) if (input.form===event.target) clearFieldError(input);
+});
+void fetch('/api/validation-copy',{credentials:'omit'})
+  .then(response=>response.ok?response.json():{})
+  .then(copy=>{publishedValidation=copy;for(const input of formErrors.keys())showFieldError(input);}).catch(()=>{});
 
 function element(tag, text = '', attributes = {}) {
   const node = document.createElement(tag);
@@ -109,6 +194,7 @@ function language() {
   $('locale').textContent = lang === 'fa' ? 'EN' : 'فارسی';
   for (const key of ['brand','subtitle','openSite','logout','loginTitle','loginDescription','passwordLabel','loginButton','editorTitle','publish','previewTitle']) $(key).textContent = t(key);
   if (!$('studio').hidden) render();
+  for(const input of formErrors.keys())if(input.isConnected)showFieldError(input);else clearFieldError(input);
 }
 function render() {
   $('sections').replaceChildren(...sections.map(key => {
@@ -120,6 +206,7 @@ function render() {
   $('publish').hidden = selected === 'security';
   $('publish').disabled = !dirty;
   $('body').replaceChildren();
+  for(const input of formErrors.keys())if(!input.isConnected)clearFieldError(input);
   if (selected === 'appearance') appearance();
   else if (selected === 'security') security();
   else if (selected === 'links') editLinks();
@@ -348,6 +435,7 @@ $('publish').onclick = async () => {
   try {
     const result = await request('content','PUT',{content:JSON.parse(submitted),revision});
     revision = result.revision;
+    publishedValidation = result.content?.text ?? JSON.parse(submitted).text;
     setDirty(submitted !== JSON.stringify(draft));
     announce('published');
   } catch (e) { announce(e.message,true); }
