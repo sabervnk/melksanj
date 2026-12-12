@@ -2422,5 +2422,59 @@ export const catalog = [
     "section": "fee",
     "fa": "قیمت ملک و درصد یا مبلغ پیشنهادی را وارد کنید.",
     "en": "Enter the sale price and the quoted percentage or amount."
+  },
+  {
+    "key": "[\"تعرفهٔ ثبت‌شده یا برآورد مرجع (پیش‌فرض)\",\"Registered fee or reference estimate (default)\"]",
+    "section": "fee",
+    "fa": "تعرفهٔ ثبت‌شده یا برآورد مرجع (پیش‌فرض)",
+    "en": "Registered fee or reference estimate (default)"
+  },
+  {
+    "key": "[\"بدون مبلغ ثبت‌شده، نمونهٔ تهران ۱۳۹۹ برای هر طرف ۰٫۲۵٪ ارزش معاملاتی است.\",\"Without a registered fee, the 1399 Tehran example uses 0.25% of the transactional value per party.\"]",
+    "section": "fee",
+    "fa": "بدون مبلغ ثبت‌شده، نمونهٔ تهران ۱۳۹۹ برای هر طرف ۰٫۲۵٪ ارزش معاملاتی است.",
+    "en": "Without a registered fee, the 1399 Tehran example uses 0.25% of the transactional value per party."
+  },
+  {
+    "key": "[\"بدون مبلغ ثبت‌شده، نمونهٔ تهران ۱۳۹۹ برای هر طرف ۰٫۵٪ پول پیش + ۲۵٪ اجارهٔ یک ماه است.\",\"Without a registered fee, the 1399 Tehran example adds 0.5% of the deposit and 25% of one month’s rent per party.\"]",
+    "section": "fee",
+    "fa": "بدون مبلغ ثبت‌شده، نمونهٔ تهران ۱۳۹۹ برای هر طرف ۰٫۵٪ پول پیش + ۲۵٪ اجارهٔ یک ماه است.",
+    "en": "Without a registered fee, the 1399 Tehran example adds 0.5% of the deposit and 25% of one month’s rent per party."
+  },
+  {
+    "key": "[\"منبع نرخنامه\",\"Tariff source\"]",
+    "section": "fee",
+    "fa": "منبع نرخنامه",
+    "en": "Tariff source"
+  },
+  {
+    "key": "[\"ارزش معاملاتی برای برآورد مرجع\",\"Transactional value for the reference estimate\"]",
+    "section": "fee",
+    "fa": "ارزش معاملاتی برای برآورد مرجع",
+    "en": "Transactional value for the reference estimate"
+  },
+  {
+    "key": "[\"تعرفهٔ ثبت‌شده را ببینید یا پیشنهاد بنگاه را بررسی کنید.\",\"View the registered fee or check the agent’s quote.\"]",
+    "section": "fee",
+    "fa": "تعرفهٔ ثبت‌شده را ببینید یا پیشنهاد بنگاه را بررسی کنید.",
+    "en": "View the registered fee or check the agent’s quote."
+  },
+  {
+    "key": "[\"برآورد خرید و فروش بر اساس نمونهٔ تهران ۱۳۹۹، پیش از مالیات\",\"Historical Tehran sale estimate (1399), before tax\"]",
+    "section": "fee",
+    "fa": "برآورد خرید و فروش بر اساس نمونهٔ تهران ۱۳۹۹، پیش از مالیات",
+    "en": "Historical Tehran sale estimate (1399), before tax"
+  },
+  {
+    "key": "[\"درصد نمونه برای هر طرف\",\"Sample rate per party\"]",
+    "section": "fee",
+    "fa": "درصد نمونه برای هر طرف",
+    "en": "Sample rate per party"
+  },
+  {
+    "key": "[\"مبلغ ثبت‌شده یا ارزش معاملاتی ملک را وارد کنید.\",\"Enter the registered fee or the property’s transactional value.\"]",
+    "section": "fee",
+    "fa": "مبلغ ثبت‌شده یا ارزش معاملاتی ملک را وارد کنید.",
+    "en": "Enter the registered fee or the property’s transactional value."
   }
 ];

@@ -7,12 +7,12 @@ import { tehranDay } from './tariff.mjs';
 import { MILLION, PERCENT, LIMIT, normalize, money, percentage, divide, monthlyFromFull, fullFromMonthly, equivalent, growthPercent, renew, commission, scenario } from './math.mjs';
 
 const $ = id => document.getElementById(id);
-const saleQuoteDefaults = {quoteKind:'percent', quoteScope:'side', quotePercent:'', quoteAmount:'', verifiedFee:''};
+const saleQuoteDefaults = {quoteKind:'reference', quoteScope:'side', quotePercent:'', quoteAmount:'', verifiedFee:''};
 const initial = {
   lang: 'fa', theme: 'light', tab: 'convert', saved: [],
   convert: { full: '', share: 50, deposit: '', rent: '', anchor: 'share', rate: '30000' },
   renewal: { mode: 'target', apply: 'both', deposit: '', rent: '', increase: '', newDeposit: '', newRent: '', rate: '30000' },
-  fee: { mode: 'simple', type: 'lease', simpleVersion: true, saleQuote:saleQuoteDefaults, quoteKind: 'none', quoteScope: 'side', quoteBasis: 'rent', quotePercent: '', quoteAmount: '', verifiedFee: '', value: '', factor: '', vat: '', cap: '', tariffs: {}, quote: 'total', price: '', deposit: '', rent: '', custom: '', rate: '30000', tehran: {}, incoming: null, imported: false },
+  fee: { mode: 'simple', type: 'lease', simpleVersion: true, referenceDefault: true, saleQuote:saleQuoteDefaults, quoteKind: 'reference', quoteScope: 'side', quoteBasis: 'rent', quotePercent: '', quoteAmount: '', verifiedFee: '', value: '', factor: '', vat: '', cap: '', tariffs: {}, quote: 'total', price: '', deposit: '', rent: '', custom: '', rate: '30000', tehran: {}, incoming: null, imported: false },
   valuation: { priceMode:'total', evidence:'similar', marketValue:'', area:'', meterPrice:'', yield:'', rate:'30000', offers: [
     { price:'', deposit:'', rent:'', adjustment:'' }, { price:'', deposit:'', rent:'', adjustment:'' }, { price:'', deposit:'', rent:'', adjustment:'' }
   ] },
@@ -48,8 +48,11 @@ for (const [group, values] of Object.entries(modes)) if (!values.includes(state[
 if (stored?.fee?.simpleVersion !== true) state.fee.mode = 'simple';
 state.fee.simpleVersion = true;
 state.fee.saleQuote = {...saleQuoteDefaults, ...state.fee.saleQuote};
-if (!['percent', 'amount'].includes(state.fee.saleQuote.quoteKind)) state.fee.saleQuote.quoteKind = 'percent';
-if (!['none', 'third', 'half', 'percent', 'amount'].includes(state.fee.quoteKind)) state.fee.quoteKind = 'none';
+if (!['reference', 'percent', 'amount'].includes(state.fee.saleQuote.quoteKind) ||
+    (!stored?.fee?.referenceDefault && state.fee.saleQuote.quoteKind === 'percent' && !state.fee.saleQuote.quotePercent)) {
+  state.fee.saleQuote.quoteKind = 'reference';
+}
+if (!['reference', 'third', 'half', 'percent', 'amount'].includes(state.fee.quoteKind)) state.fee.quoteKind = 'reference';
 if (!['both', 'deposit', 'rent'].includes(state.renewal.apply)) state.renewal.apply = 'both';
 if (!state.fee.tariffs || typeof state.fee.tariffs !== 'object') state.fee.tariffs = {};
 if (state.fee.type === 'full') {
@@ -282,11 +285,12 @@ function renderTehranFee(s) {
       ${field('tehran-cap',t('سقف کمیسیون هر دو طرف، پیش از مالیات','Fee cap for both parties before VAT'),offer.cap ?? '',{example:'4000000'})}
       ${field('tehran-vat',t('درصد مالیات','VAT percentage'),offer.vat ?? tehranReference.vat,{...pctOpts(),example:tehranReference.vat,help:t('مقدار پیش‌فرض ۱۰٪ است. مبلغ نهایی را با صورتحساب بنگاه بررسی کنید.','The default is 10%. Check your agency invoice.')} )}</div>${btn('reset-tehran',t('برگرداندن نرخ‌های پیش‌فرض','Restore default rates'),'quiet','renew')}</div></details>`;
 }
-function renderFeeQuote(s, sale) {
+function renderFeeQuote(s, sale, transactionalValue) {
   const prefix = sale ? 'sale-' : '';
+  const reference = s.quoteKind === 'reference';
   const choice = select(prefix+'quoteKind',t('بنگاه چطور مبلغ را گفته؟','How did the agent quote the fee?'),[
+    ['reference',t('تعرفهٔ ثبت‌شده یا برآورد مرجع (پیش‌فرض)','Registered fee or reference estimate (default)')],
     ...(sale ? [] : [
-      ['none',t('هنوز مبلغی نگفته','No quote yet')],
       ['third',t('یک‌سوم اجاره','One third of the rent')],
       ['half',t('نصف اجاره (۵۰٪)','Half the rent (50%)')]
     ]),
@@ -303,19 +307,22 @@ function renderFeeQuote(s, sale) {
   return `<section class="valuationBlock stack">
     <h3>${t('بنگاه چقدر از شما خواسته؟','What did the agent ask you to pay?')}</h3>
     ${choice}
-    ${s.quoteKind === 'none' ? '' : `
-      ${scope}
+    ${reference ? `<p class="help">${sale ?
+      t('بدون مبلغ ثبت‌شده، نمونهٔ تهران ۱۳۹۹ برای هر طرف ۰٫۲۵٪ ارزش معاملاتی است.','Without a registered fee, the 1399 Tehran example uses 0.25% of the transactional value per party.') :
+      t('بدون مبلغ ثبت‌شده، نمونهٔ تهران ۱۳۹۹ برای هر طرف ۰٫۵٪ پول پیش + ۲۵٪ اجارهٔ یک ماه است.','Without a registered fee, the 1399 Tehran example adds 0.5% of the deposit and 25% of one month’s rent per party.')} <a href="${escape(destination('tehran'))}" target="_blank" rel="noopener noreferrer">${t('منبع نرخنامه','Tariff source')}</a></p>` : ''}
+    ${scope}
+    ${reference ? (sale ? field('tehran-value',t('ارزش معاملاتی برای برآورد مرجع','Transactional value for the reference estimate'),transactionalValue,{example:'100000000'}) : '') : `
       ${s.quoteKind === 'amount' ? field(prefix+'quoteAmount',t('مبلغ پیشنهادی بنگاه، پیش از مالیات','Agent’s quoted amount before tax'),s.quoteAmount,{example:'3000000'}) : basis}
       ${s.quoteKind === 'percent' ? field(prefix+'quotePercent',t('درصدی که بنگاه گفته','Agent’s quoted percentage'),s.quotePercent,{...pctOpts(),example:sale?'0.25':'25'}) : ''}
-      ${field(prefix+'verifiedFee',t('مبلغ تعرفهٔ رسمی قرارداد، اختیاری','Official fee amount for this contract (optional)'),s.verifiedFee,{example:'2500000',help:t('اگر از سامانهٔ ثبت قرارداد یا اتحادیه مبلغ معتبر دارید، آن را برای همان طرف یا طرف‌ها و پیش از مالیات وارد کنید.','If you have a verified amount from the registry or local union, enter it before tax for the same party or parties.')})}
     `}
+    ${field(prefix+'verifiedFee',t('مبلغ تعرفهٔ رسمی قرارداد، اختیاری','Official fee amount for this contract (optional)'),s.verifiedFee,{example:'2500000',help:t('اگر از سامانهٔ ثبت قرارداد یا اتحادیه مبلغ معتبر دارید، آن را برای همان طرف یا طرف‌ها و پیش از مالیات وارد کنید.','If you have a verified amount from the registry or local union, enter it before tax for the same party or parties.')})}
   </section>`;
 }
 function renderSimpleFee(s) {
   const sale = s.type === 'sale';
   return `<div class="stack">
-    ${sale ? feeAmounts(s) : renderLeaseAmounts(s,t('اگر فقط رهن یا فقط اجاره دارید، کادر دیگر را خالی بگذارید.','For a deposit-only or rent-only contract, leave the other box blank.'))}
-    ${renderFeeQuote(sale ? s.saleQuote : s, sale)}
+    ${sale ? (s.saleQuote.quoteKind === 'reference' ? '' : feeAmounts(s)) : renderLeaseAmounts(s,t('اگر فقط رهن یا فقط اجاره دارید، کادر دیگر را خالی بگذارید.','For a deposit-only or rent-only contract, leave the other box blank.'))}
+    ${renderFeeQuote(sale ? s.saleQuote : s, sale, s.tehran.value ?? '')}
     ${sale ? '' : rateField(s.rate)}
     <div class="reference">
       <strong>${t('تعرفهٔ رسمی را از کجا بپرسم؟','Where can I confirm the official fee?')}</strong>
@@ -335,7 +342,7 @@ function renderFee() {
   const simple = s.mode === 'simple';
   const sale = s.type === 'sale';
   return card(t('کمیسیون بنگاه چقدر می‌شود؟','How much is the agent fee?'),
-    simple && sale ? t('قیمت توافقی ملک و درصد یا مبلغی را که بنگاه گفته وارد کنید.','Enter the agreed sale price and the percentage or amount the agent quoted.') :
+    simple && sale ? t('تعرفهٔ ثبت‌شده را ببینید یا پیشنهاد بنگاه را بررسی کنید.','View the registered fee or check the agent’s quote.') :
     simple ? t('پول پیش و اجاره را وارد کنید. اگر بنگاه مبلغ یا درصدی گفته، همان را برای بررسی اضافه کنید.','Enter your deposit and rent. If the agent gave you an amount or a percentage, add it to check the quote.') :
       t('ببینید هر طرف معامله با احتساب مالیات چقدر می‌پردازد.', 'See what each party would pay including tax.'),
     group('type',t('نوع معامله','Transaction type'),[['sale',t('خرید و فروش','Sale')],['lease',t('قرارداد اجاره','Rental contract')]],s.type) +
@@ -734,15 +741,34 @@ function feeComparison(quoted, verified, reference = null) {
     line:withLabel(title,detail)
   };
 }
+function showEnteredFee(value, scopeTotal) {
+  const label = enteredFeeLabel();
+  const perPerson = t('سهم هر نفر با تقسیم برابر','Per person with an equal split');
+  show(metric(label,value,true) + (scopeTotal ? row(perPerson,amount(divide(value,2n))) : ''),
+    [withLabel(label,amount(value)), ...(scopeTotal ? [withLabel(perPerson,amount(divide(value,2n)))] : [])]);
+}
 function calculateSimpleSaleFee(s) {
   const q = s.saleQuote;
+  const scopeTotal = q.quoteScope === 'total';
+  const verified = blank(q.verifiedFee) ? null : readMoney('sale-verifiedFee',q.verifiedFee);
+  if (q.quoteKind === 'reference') {
+    if (issue) return;
+    if (verified !== null) return showEnteredFee(verified,scopeTotal);
+    const price = readMoney('tehran-value',s.tehran.value);
+    if (price === null || price === 0n) return;
+    const example = tehranFee('sale',{price},{sale:percentage(tehranReference.sale)},0n,null);
+    const label = t('برآورد خرید و فروش بر اساس نمونهٔ تهران ۱۳۹۹، پیش از مالیات','Historical Tehran sale estimate (1399), before tax');
+    const basis = t('ارزش معاملاتی ملک','Property transactional value');
+    const value = scopeTotal ? example.subtotal : example.first;
+    show(metric(label,value,true) + row(basis,amount(price)) + row(t('درصد نمونه برای هر طرف','Sample rate per party'),percent(percentage(tehranReference.sale))),
+      [withLabel(label,amount(value)),withLabel(basis,amount(price)),destination('tehran')]);
+    return;
+  }
   const price = readMoney('price',s.price);
   if (price === null || price === 0n) return;
-  const scopeTotal = q.quoteScope === 'total';
   const pct = q.quoteKind === 'percent' ? readPercent('sale-quotePercent',q.quotePercent,0n,PERCENT) : null;
   const quoted = q.quoteKind === 'amount' ? readMoney('sale-quoteAmount',q.quoteAmount) :
     pct === null ? null : divide(price * pct,PERCENT);
-  const verified = blank(q.verifiedFee) ? null : readMoney('sale-verifiedFee',q.verifiedFee);
   if (issue || (quoted === null && verified === null)) return;
   const value = quoted ?? verified;
   const label = quoted === null ? enteredFeeLabel() : feeQuoteLabel(scopeTotal);
@@ -759,13 +785,17 @@ function calculateSimpleSaleFee(s) {
     [withLabel(label,amount(value)),status.line,...rows.map(entry=>withLabel(...entry)),note].filter(Boolean));
 }
 function calculateSimpleFee(s) {
+  const quoteActive = s.quoteKind !== 'reference';
+  const scopeTotal = s.quoteScope === 'total';
+  const verified = blank(s.verifiedFee) ? null : readMoney('verifiedFee',s.verifiedFee);
+  if (issue) return;
+  if (!quoteActive && verified !== null) return showEnteredFee(verified,scopeTotal);
   const {deposit, rent} = feeLeaseAmounts(s);
   if (deposit === null || rent === null || (deposit === 0n && rent === 0n)) return;
   const rate = deposit === 0n ? 0n : readRate(s.rate);
   if (rate === null) return;
 
   const equivalentRent = deposit * rate + rent * MILLION;
-  const scopeTotal = s.quoteKind !== 'none' && s.quoteScope === 'total';
   const reference = tehranFee('lease', {deposit, rent}, {
     deposit:percentage(tehranReference.deposit), rent:percentage(tehranReference.rent)
   }, 0n, null);
@@ -776,8 +806,6 @@ function calculateSimpleFee(s) {
   const source = destination('tehran');
   const referenceRows = [[equivalentLabel,amount(divide(equivalentRent,MILLION))]];
 
-  const quoteActive = s.quoteKind !== 'none';
-  const verified = quoteActive && !blank(s.verifiedFee) ? readMoney('verifiedFee',s.verifiedFee) : null;
   let quoted = null;
   if (s.quoteKind === 'amount') {
     quoted = readMoney('quoteAmount',s.quoteAmount);
@@ -790,18 +818,19 @@ function calculateSimpleFee(s) {
   }
   if (issue) return;
 
-  const label = quoted === null ? t('سهم هر نفر در نمونهٔ تهران ۱۳۹۹، پیش از مالیات','Per-person benchmark, Tehran 1399, before tax') : feeQuoteLabel(scopeTotal);
+  const label = quoted !== null ? feeQuoteLabel(scopeTotal) : scopeTotal ? referenceLabel :
+    t('سهم هر نفر در نمونهٔ تهران ۱۳۹۹، پیش از مالیات','Per-person benchmark, Tehran 1399, before tax');
   const rows = [...referenceRows];
-  if (quoted === null) {
+  if (quoted === null && !scopeTotal) {
     rows.unshift([t('مجموع نمونه برای دو طرف','Benchmark total for both parties'),amount(reference.subtotal)]);
-  } else {
+  } else if (quoted !== null) {
     if (scopeTotal) rows.push([t('سهم هر نفر با تقسیم برابر','Per person with an equal split'),amount(divide(quoted,2n))]);
     if (rent > 0n) rows.push([t('پیشنهاد به درصدِ اجارهٔ یک ماه','Quote as a percentage of one month’s rent'),percent(divide(quoted * PERCENT,rent))]);
     if (deposit > 0n) rows.push([t('پیشنهاد به درصدِ اجارهٔ معادل','Quote as a percentage of equivalent rent'),percent(divide(quoted * PERCENT * MILLION,equivalentRent))]);
     rows.push([referenceLabel,amount(referenceFee)]);
     if (verified !== null) rows.push([enteredFeeLabel(),amount(verified)]);
   }
-  const value = quoted ?? reference.first;
+  const value = quoted ?? referenceFee;
   const sourceLabel = t('دیدن منبع نمونهٔ تهران ۱۳۹۹','See the historical Tehran schedule');
   const status = feeComparison(quoted,verified,referenceFee);
   show(metric(label,value,true) + status.html + rows.map(entry=>row(...entry)).join('') +
@@ -993,7 +1022,7 @@ async function exportResult(format) {
   const sources = [...new Set([
     ...[...warnings.values()].map(({source}) => source),
     ...(state.tab === 'fee' && state.fee.mode === 'official' ? [destination('regulation')] : []),
-    ...(state.tab === 'fee' && (state.fee.mode === 'tehran' || (state.fee.mode === 'simple' && state.fee.type === 'lease')) ? [destination('tehran')] : []),
+    ...(state.tab === 'fee' && (state.fee.mode === 'tehran' || report.lines.includes(destination('tehran'))) ? [destination('tehran')] : []),
     ...(state.tab === 'valuation' ? [destination('marketMethod'),destination('rentLaw')] : [])
   ].filter(Boolean))];
   if (sources.length) {
@@ -1046,7 +1075,9 @@ function calculate() {
     renewal: state.renewal.mode === 'target' ? t('پول پیش و اجارهٔ فعلی و درصد تغییر را وارد کنید.','Enter the current deposit, rent, and percentage change.') : t('پول پیش و اجارهٔ هر دو قرارداد را وارد کنید.','Enter the deposit and monthly rent for both contracts.'),
     valuation: t('ارزش ملک، نرخ تبدیل و دادهٔ بازار را وارد کنید تا برآورد رهن نمایش داده شود.','Enter the property value, conversion rate and market evidence to see the estimate.'),
     fee: state.fee.mode === 'simple' && state.fee.type === 'sale' ?
-      t('قیمت ملک و درصد یا مبلغ پیشنهادی را وارد کنید.','Enter the sale price and the quoted percentage or amount.') :
+      (state.fee.saleQuote.quoteKind === 'reference' ?
+        t('مبلغ ثبت‌شده یا ارزش معاملاتی ملک را وارد کنید.','Enter the registered fee or the property’s transactional value.') :
+        t('قیمت ملک و درصد یا مبلغ پیشنهادی را وارد کنید.','Enter the sale price and the quoted percentage or amount.')) :
       state.fee.mode === 'simple' ? t('پول پیش یا اجارهٔ ماهانه را وارد کنید تا برآورد را ببینید.','Enter a deposit or monthly rent to see an estimate.') : state.fee.mode === 'tehran' ? t('مبلغ معامله را بنویسید. سهم هر نفر همین‌جا نمایش داده می‌شود.','Enter your transaction amount to see each person’s share.') : t('مبلغ و نرخ لازم را در فرم وارد کنید تا سهم هر نفر مشخص شود.','Enter the amount and applicable rate to see each party’s share.'),
   })[state.tab];
   const compareEmpty = t('حداقل دو پیشنهاد را وارد کنید تا قابل مقایسه باشند.', 'Enter at least two offers to compare them.');
