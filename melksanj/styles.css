@@ -523,3 +523,34 @@ body .nav button:focus-visible {outline-offset:-2px}
 @media (forced-colors:active) {
   body button[aria-pressed="true"] {outline:1px solid Highlight;outline-offset:-2px}
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(button, summary):not(:disabled) {
+    transition: scale 260ms cubic-bezier(.25,.85,.35,1.45), background 180ms,
+      color 180ms, border-color 180ms, box-shadow 180ms;
+  }
+  :is(button, summary):not(:disabled):active {
+    scale: .975;
+    transition-duration: 75ms;
+  }
+
+  :is(#nav, .card:not(.resultStage) .scenarios, .valuationStack, #history) > :nth-child(-n+4),
+  #workspace > .card,
+  details[open] > :nth-child(2) {
+    animation: workspace-entry 210ms ease-out backwards;
+  }
+  :is(#nav, .card:not(.resultStage) .scenarios, .valuationStack, #history, #workspace) > :nth-child(2) { animation-delay: 30ms; }
+  :is(#nav, .card:not(.resultStage) .scenarios, .valuationStack, #history) > :nth-child(3) { animation-delay: 60ms; }
+  :is(#nav, .card:not(.resultStage) .scenarios, .valuationStack, #history) > :nth-child(4) { animation-delay: 90ms; }
+
+  .offerAmenities summary::after { transition: transform 200ms ease; }
+
+  @media (hover: hover) and (pointer: fine) {
+    :is(.resultStage, .saved) { transition: rotate 200ms ease-out; }
+    :is(.resultStage, .saved):hover:not(:focus-within) { rotate: 1 1 0 .85deg; }
+  }
+}
+
+@keyframes workspace-entry {
+  from { opacity: .8; translate: 0 5px; }
+}
