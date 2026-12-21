@@ -525,11 +525,11 @@ body .nav button:focus-visible {outline-offset:-2px}
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :is(button, summary):not(:disabled) {
+  body :is(button, summary):not(:disabled) {
     transition: scale 260ms cubic-bezier(.25,.85,.35,1.45), background 180ms,
       color 180ms, border-color 180ms, box-shadow 180ms;
   }
-  :is(button, summary):not(:disabled):active {
+  body :is(button, summary):not(:disabled):active {
     scale: .975;
     transition-duration: 75ms;
   }
