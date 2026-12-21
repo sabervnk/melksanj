@@ -204,6 +204,12 @@ function frame() {
   $('footer').innerHTML = `
     <div class="footCredits"><a href="${escape(destination('designer'))}">${credit}</a></div>
     <p>${t('واحد تمام مبالغ تومان است. سوابق در همین مرورگر می‌مانند.', 'All amounts are in toman. History stays in this browser.')}</p>
+    <details id="privacy">
+      <summary>${t('حریم خصوصی و داده‌های مرورگر','Privacy and browser data')}</summary>
+      <p>${t('محاسبهٔ رهن، اجاره و کمیسیون در مرورگر انجام می‌شود. مبالغ، سناریوهای ذخیره‌شده و تنظیمات در همین مرورگر نگهداری می‌شوند. خروجی‌هایی که دانلود می‌کنید در اختیار خودتان است.', 'Rent, deposit and fee calculations run in your browser. Amounts, saved scenarios and preferences are stored in this browser. You control the exports you download.')}</p>
+      <p>${t('تعرفه و سقف کمیسیون را با مرجع همان محل و نوع قرارداد بررسی کنید. مبلغ محاسبه‌شده بر پایهٔ ورودی‌ها و فرض‌های نمایش‌داده‌شده است.', 'Check commission rates and caps with the relevant authority for the location and contract type. Results reflect the inputs and assumptions shown on the page.')}</p>
+      <button type="button" class="chip" data-clear-browser>${t('پاک‌کردن داده‌های ملک‌سنج از مرورگر','Clear Melksanj browser data')}</button>
+    </details>
     <small class="copyright">${copyright()}</small>`;
 }
 const depositLabel = () => t('پول پیش (رهن)', 'Deposit');
@@ -1251,6 +1257,16 @@ function updateView(selector) {
 document.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) return;
+  if (button.hasAttribute('data-clear-browser')) {
+    if (!window.confirm(raw('مبالغ، سناریوها و تنظیمات این مرورگر پاک شوند؟', 'Clear amounts, scenarios and preferences from this browser?'))) return;
+    try {
+      localStorage.removeItem(key);
+      window.location.reload();
+    } catch {
+      $('toast').textContent = raw('حذف داده‌ها ممکن نشد. از تنظیمات مرورگر استفاده کنید.', 'Could not clear the data. Use your browser settings.');
+    }
+    return;
+  }
   if (button.dataset.tab) {
     state.tab = button.dataset.tab;
     if (state.tab === 'fee') useConversionInFee();
