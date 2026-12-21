@@ -69,3 +69,30 @@ legend{padding-inline:6px;font-weight:800}
 .color .color-controls{flex:none;flex-wrap:wrap;justify-content:flex-end}
 .color-code{color:var(--muted);font-family:ui-monospace,monospace;font-size:.74rem}
 @media(max-width:420px){.color{align-items:flex-start;flex-wrap:wrap}.color label{flex-basis:100%}}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(button, summary):not(:disabled) {
+    transition: scale 260ms cubic-bezier(.25,.85,.35,1.45), background-color 160ms,
+      color 160ms, border-color 160ms;
+  }
+  :is(button, summary):not(:disabled):active { scale: .975; transition-duration: 75ms; }
+
+  #sections > :nth-child(-n+5),
+  .palette-groups > :nth-child(-n+5),
+  #body > :nth-child(-n+3),
+  .palette-group[open] > :nth-child(2) {
+    animation: editor-entry 200ms ease-out backwards;
+  }
+  :is(#sections, .palette-groups) > :nth-child(2) { animation-delay: 25ms; }
+  :is(#sections, .palette-groups) > :nth-child(3) { animation-delay: 50ms; }
+  :is(#sections, .palette-groups) > :nth-child(4) { animation-delay: 75ms; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .palette-group { transition: rotate 190ms ease-out; }
+    .palette-group:hover:not([open], :focus-within) { rotate: 1 1 0 .85deg; }
+  }
+}
+
+@keyframes editor-entry {
+  from { opacity: .8; translate: 0 5px; }
+}
